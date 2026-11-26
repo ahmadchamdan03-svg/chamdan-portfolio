@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "remotion:studio": "remotion studio",
+    "remotion:render:vertical": "remotion render PortfolioVideo out/portfolio-promo-vertical.mp4 --codec=h264 --crf=18 --concurrency=2 --timeout=60000",
+    "remotion:render:landscape": "remotion render PortfolioVideoLandscape out/portfolio-promo.mp4 --codec=h264 --crf=18 --concurrency=2 --timeout=60000"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.114",
@@ -33,12 +36,14 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@remotion/cli": "4.0.547",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "remotion": "4.0.547",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
