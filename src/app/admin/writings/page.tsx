@@ -13,7 +13,7 @@ import {
   Loader2,
   X,
   ExternalLink,
-  Sparkles,
+  Wand2,
 } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 
@@ -24,7 +24,6 @@ export default function AdminWritingsPage() {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // Form states
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -59,7 +58,10 @@ export default function AdminWritingsPage() {
             .replace(/(^-|-$)+/g, "")
         );
       }
-      setStatusMsg({ type: "success", text: "Draf risalah dan analisis ilmiah berhasil di-generate oleh Gemini AI!" });
+      setStatusMsg({
+        type: "success",
+        text: "Draf risalah dan analisis ilmiah berhasil di-generate oleh Gemini AI!",
+      });
     } catch {
       setStatusMsg({ type: "error", text: "Gagal memanggil generator AI." });
     } finally {
@@ -144,10 +146,7 @@ export default function AdminWritingsPage() {
 
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from("writings")
-          .update(payload)
-          .eq("id", editingId);
+        const { error } = await supabase.from("writings").update(payload).eq("id", editingId);
         if (error) throw error;
         setStatusMsg({ type: "success", text: "Risalah berhasil diperbarui." });
       } else {
@@ -180,59 +179,60 @@ export default function AdminWritingsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-[var(--border-ink)]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-2.5">
-            <BookOpen className="w-7 h-7 text-amber-400" />
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] flex items-center gap-2.5">
+            <BookOpen className="w-7 h-7 text-[var(--terra)]" aria-hidden="true" />
             <span>Karya Tulis &amp; Risalah Digital</span>
           </h1>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
             Kelola publikasi naskah fikih, pemikiran ilmiah, dan kajian turats kontemporer.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             resetForm();
             setFormOpen(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-terra font-mono font-bold text-xs"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Tulis Risalah Baru</span>
         </button>
       </div>
 
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center gap-3 text-xs ${
+          className={`p-4 flex items-center gap-3 text-xs font-mono font-bold border-2 ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/80 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           {statusMsg.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           )}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Form Drawer */}
       {formOpen && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-stone-900 border border-stone-800 shadow-2xl">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-stone-800">
-            <h2 className="text-lg font-serif font-bold text-white">
+        <div className="p-6 sm:p-8 retro-card shadow-[6px_6px_0_var(--border-ink)]">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[var(--border-ink)]">
+            <h2 className="text-lg font-serif font-bold text-[var(--ink)]">
               {editingId ? "Sunting Risalah" : "Tambah Risalah Baru"}
             </h2>
             <button
+              type="button"
               onClick={resetForm}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
+              aria-label="Tutup form risalah"
+              className="p-1.5 retro-btn-outline"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -240,135 +240,142 @@ export default function AdminWritingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-stone-300">
+                  <label htmlFor="writ-title" className="block text-xs font-mono font-bold text-[var(--ink)]">
                     Judul Risalah *
                   </label>
                   <button
                     type="button"
                     onClick={handleAIGenerate}
                     disabled={generatingAI || !title.trim()}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-semibold transition-all cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 retro-btn-mustard text-[11px] font-mono font-bold disabled:opacity-40"
                   >
                     {generatingAI ? (
                       <>
-                        <Loader2 className="w-3 h-3 animate-spin text-amber-400" />
+                        <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                         <span>Generating...</span>
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3 h-3 text-amber-400" />
-                        <span>Auto-Fill AI ✨</span>
+                        <Wand2 className="w-3 h-3" aria-hidden="true" />
+                        <span>Auto-Fill AI</span>
                       </>
                     )}
                   </button>
                 </div>
                 <input
+                  id="writ-title"
                   type="text"
                   required
                   placeholder="Judul karya tulis ilmiah..."
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="writ-slug" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Slug URL *
                 </label>
                 <input
+                  id="writ-slug"
                   type="text"
                   required
                   placeholder="slug-artikel"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500 font-mono"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="writ-cat" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Kategori *
                 </label>
                 <input
+                  id="writ-cat"
                   type="text"
                   required
-                  placeholder="Contoh: Risalah Fikih, Opini Ilmiah"
+                  placeholder="Risalah Fikih, Opini Ilmiah"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="writ-date" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Tahun / Tanggal *
                 </label>
                 <input
+                  id="writ-date"
                   type="text"
                   required
                   placeholder="2026"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="writ-link" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Link Dokumen PDF (Opsional)
                 </label>
                 <input
+                  id="writ-link"
                   type="text"
                   placeholder="URL link PDF eksternal..."
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="writ-desc" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 Deskripsi Singkat (Abstrak) *
               </label>
               <textarea
+                id="writ-desc"
                 required
                 rows={2}
                 placeholder="Ringkasan isi pembahasan..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500 resize-none"
+                className="w-full px-3.5 py-2.5 retro-input text-xs resize-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="writ-content" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 Isi Naskah / Konten Markdown
               </label>
               <textarea
+                id="writ-content"
                 rows={8}
-                placeholder="# Bab 1: Pendahuluan&#10;&#10;Tuliskan isi artikel dalam format Markdown lengkap dengan kutipan referensi turats..."
+                placeholder="# Bab 1: Pendahuluan..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500 font-mono resize-y"
+                className="w-full px-3.5 py-2.5 retro-input text-xs font-mono resize-y"
               />
             </div>
 
-            <div className="pt-4 flex items-center justify-end gap-3 border-t border-stone-800">
+            <div className="pt-4 flex items-center justify-end gap-3 border-t-2 border-[var(--border-ink)]/30">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2 rounded-xl text-xs text-stone-400 hover:text-white"
+                className="px-4 py-2 retro-btn-outline text-xs font-mono font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-terra font-mono font-bold text-xs disabled:opacity-50"
               >
-                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                 <span>{editingId ? "Perbarui Risalah" : "Simpan Risalah"}</span>
               </button>
             </div>
@@ -376,10 +383,9 @@ export default function AdminWritingsPage() {
         </div>
       )}
 
-      {/* Writings Table */}
-      <div className="rounded-3xl bg-stone-900 border border-stone-800 overflow-hidden">
-        <div className="p-6 border-b border-stone-800 flex items-center justify-between">
-          <h2 className="font-serif font-bold text-white text-base">
+      <div className="retro-card overflow-hidden">
+        <div className="p-6 border-b-2 border-[var(--border-ink)] bg-[var(--bg-band)]">
+          <h2 className="font-serif font-bold text-[var(--ink)] text-base">
             Daftar Risalah Ilmiah ({writings.length})
           </h2>
         </div>
@@ -387,38 +393,38 @@ export default function AdminWritingsPage() {
         {loading ? (
           <div className="p-6 space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="w-full h-16 rounded-xl" />
+              <Skeleton key={i} className="w-full h-16" />
             ))}
           </div>
         ) : writings.length === 0 ? (
-          <div className="p-10 text-center text-sm text-stone-500">
+          <div className="p-10 text-center text-sm font-mono text-[var(--ink-muted)]">
             Belum ada karya tulis yang terdaftar.
           </div>
         ) : (
-          <div className="divide-y divide-stone-800/80">
+          <div className="divide-y-2 divide-dashed divide-[var(--border-ink)]/40">
             {writings.map((w) => (
               <div
                 key={w.id}
-                className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-stone-800/40 transition-colors"
+                className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-[var(--bg-band)]/50 transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-500/20 font-semibold">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="text-[10px] font-mono font-bold bg-[#F2D68F] text-[#241A15] px-2 py-0.5 border border-[#241A15]">
                       {w.category}
                     </span>
-                    <span className="text-[10px] text-stone-400 font-mono">
+                    <span className="text-[10px] text-[var(--ink-muted)] font-mono font-bold">
                       {w.date}
                     </span>
                     {w.slug && (
-                      <span className="text-[10px] text-stone-500 font-mono">
+                      <span className="text-[10px] text-[var(--ink-muted)] font-mono">
                         /writings/{w.slug}
                       </span>
                     )}
                   </div>
-                  <h3 className="font-serif font-bold text-sm text-white truncate">
+                  <h3 className="font-serif font-bold text-sm text-[var(--ink)] truncate">
                     {w.title}
                   </h3>
-                  <p className="text-xs text-stone-400 truncate max-w-xl">
+                  <p className="text-xs text-[var(--ink-muted)] truncate max-w-xl">
                     {w.description}
                   </p>
                 </div>
@@ -428,25 +434,31 @@ export default function AdminWritingsPage() {
                     <a
                       href={`/writings/${w.slug}`}
                       target="_blank"
-                      className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors"
+                      rel="noopener noreferrer"
+                      className="p-2 retro-btn-outline"
                       title="Lihat di Web"
+                      aria-label={`Buka risalah ${w.title} di web`}
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
                   <button
+                    type="button"
                     onClick={() => handleEdit(w)}
-                    className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors"
+                    className="p-2 retro-btn-outline"
                     title="Sunting"
+                    aria-label={`Sunting risalah ${w.title}`}
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDelete(w.id)}
-                    className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 transition-colors"
+                    className="p-2 bg-[var(--alert-tint)] hover:bg-[var(--alert)] text-[var(--alert)] hover:text-[#FFFDF8] border-2 border-[var(--alert)] transition-colors"
                     title="Hapus"
+                    aria-label={`Hapus risalah ${w.title}`}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>

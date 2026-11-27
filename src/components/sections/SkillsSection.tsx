@@ -9,25 +9,24 @@ interface SkillsSectionProps {
   lang?: "ID" | "EN" | "AR";
 }
 
-// Icon mapper for aesthetic authentic representation
 const getCategoryIcon = (category: string) => {
   const cat = category.toLowerCase();
   if (cat.includes("turats") || cat.includes("pesantren")) {
-    return <BookOpen className="w-5 h-5 text-amber-700" />;
+    return <BookOpen className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />;
   }
   if (cat.includes("web") || cat.includes("frontend")) {
-    return <Cpu className="w-5 h-5 text-emerald-700" />;
+    return <Cpu className="w-5 h-5 text-[var(--petrol)]" aria-hidden="true" />;
   }
   if (cat.includes("backend") || cat.includes("database") || cat.includes("security")) {
-    return <ShieldCheck className="w-5 h-5 text-emerald-800" />;
+    return <ShieldCheck className="w-5 h-5 text-[var(--ink)]" aria-hidden="true" />;
   }
   if (cat.includes("ai") || cat.includes("automation")) {
-    return <Zap className="w-5 h-5 text-amber-600" />;
+    return <Zap className="w-5 h-5 text-[var(--ochre)]" aria-hidden="true" />;
   }
   if (cat.includes("kepemimpinan") || cat.includes("manajemen")) {
-    return <Users className="w-5 h-5 text-emerald-900" />;
+    return <Users className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />;
   }
-  return <Wrench className="w-5 h-5 text-stone-700" />;
+  return <Wrench className="w-5 h-5 text-[var(--ink)]" aria-hidden="true" />;
 };
 
 export default function SkillsSection({ lang = "ID" }: SkillsSectionProps) {
@@ -65,90 +64,87 @@ export default function SkillsSection({ lang = "ID" }: SkillsSectionProps) {
   }, []);
 
   return (
-    <section id="skills" className="relative w-full py-24 px-4 sm:px-8 bg-[#fafaf9] overflow-hidden">
-      {/* Subtle Background Emerald Accent */}
-      <div className="absolute top-1/2 left-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-
+    <section
+      id="skills"
+      className="relative w-full py-24 px-4 sm:px-8 bg-[var(--bg-paper)] border-b-2 border-[var(--border-ink)] overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-stone-200 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 border-b-2 border-[var(--border-ink)] pb-6">
           <div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 tracking-tight italic">
+            <span className="inline-block mb-2 px-2.5 py-0.5 bg-[var(--bg-ticket)] border border-[var(--border-ink)] font-mono font-bold text-xs uppercase tracking-widest text-[var(--ink)]">
+              02 / INDEKS KOMPETENSI
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight italic">
               Skills
             </h2>
           </div>
 
-          <p className="mt-3 sm:mt-0 text-sm text-stone-600 max-w-md">
+          <p className="mt-3 sm:mt-0 text-sm text-[var(--ink-muted)] font-medium max-w-md">
             {lang === "ID"
               ? "Dari tradisi kajian kitab kuning klasik (Turats) hingga rekayasa perangkat lunak modern."
               : "From classical Islamic scholarship (Turats) to modern software engineering."}
           </p>
         </div>
 
-        {/* State: Loading */}
+        {/* Loading State */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-20 text-stone-500">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-700 mb-3" />
-            <p className="text-sm">Memuat data keahlian dari Supabase...</p>
+          <div className="flex flex-col items-center justify-center py-20 text-[var(--ink-muted)]">
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--terra)] mb-3" aria-hidden="true" />
+            <p className="text-sm font-mono">Memuat data keahlian dari Supabase...</p>
           </div>
         )}
 
-        {/* State: Error */}
+        {/* Error State */}
         {error && (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs my-4">
+          <div className="p-4 bg-[var(--alert-tint)] border-2 border-[var(--alert)] text-[var(--alert)] text-xs font-mono my-4">
             {error}
           </div>
         )}
 
-        {/* State: Success Bento Grid */}
+        {/* Empty State */}
+        {!loading && !error && skills.length === 0 && (
+          <div className="p-8 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] text-center text-sm text-[var(--ink-muted)]">
+            Belum ada catatan keahlian di database.
+          </div>
+        )}
+
+        {/* Archive Dossier Grid */}
         {!loading && skills.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[minmax(190px,auto)]">
             {skills.map((skill, index) => {
-              // Asymmetric Bento Grid span rules:
-              // Index 0: span 7 (Major feature: Keilmuan Turats)
-              // Index 1: span 5 (Modern Web)
-              // Index 2: span 4 (Backend)
-              // Index 3: span 4 (AI Automation)
-              // Index 4: span 4 (Kepemimpinan)
-              let spanClass = "md:col-span-4";
-              let cardBg = "bg-white";
-              let borderAccent = "border-stone-200 hover:border-emerald-600/40";
-
+              let spanClass = "md:col-span-4 bg-[var(--bg-card)]";
               if (index === 0) {
-                spanClass = "md:col-span-7 bg-gradient-to-br from-white via-emerald-50/20 to-amber-50/30";
-                borderAccent = "border-emerald-200/80 hover:border-amber-500/60";
+                spanClass = "md:col-span-7 bg-[#FBF5EA] dark:bg-[#231A15]";
               } else if (index === 1) {
-                spanClass = "md:col-span-5 bg-gradient-to-br from-white to-stone-50";
-                borderAccent = "border-stone-200 hover:border-emerald-700/50";
+                spanClass = "md:col-span-5 bg-[var(--bg-band)]";
               }
 
               return (
                 <div
                   key={skill.id}
-                  className={`group relative rounded-3xl p-6 sm:p-8 flex flex-col justify-between border shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 ${spanClass} ${cardBg} ${borderAccent}`}
+                  className={`group relative p-6 sm:p-8 flex flex-col justify-between border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--border-ink)] transition-all duration-150 ${spanClass}`}
                 >
-                  {/* Card Top: Icon & Category Name */}
                   <div className="mb-6">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-10 h-10 rounded-2xl bg-stone-100/80 flex items-center justify-center border border-stone-200/60 group-hover:scale-110 transition-transform duration-300">
+                      <div className="w-10 h-10 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] flex items-center justify-center">
                         {getCategoryIcon(skill.category)}
                       </div>
-                      <span className="text-[11px] font-mono text-stone-400 font-semibold tracking-wider">
+                      <span className="px-2 py-0.5 bg-[#F2D68F] text-[#241A15] border border-[#241A15] text-xs font-mono font-bold tracking-wider">
                         0{index + 1}
                       </span>
                     </div>
 
-                    <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 group-hover:text-[#064e3b] transition-colors">
+                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[var(--ink)] group-hover:text-[var(--terra)] transition-colors">
                       {skill.category}
                     </h3>
                   </div>
 
-                  {/* Card Bottom: Skill Items Pills */}
                   <div className="flex flex-wrap gap-2 pt-2">
                     {skill.items?.map((item, itemIdx) => (
                       <span
                         key={itemIdx}
-                        className="px-3 py-1.5 rounded-full bg-stone-100/90 text-stone-800 text-xs font-medium border border-stone-200/50 group-hover:bg-white group-hover:border-emerald-600/30 transition-colors shadow-2xs"
+                        className="px-3 py-1 bg-[var(--bg-paper)] text-[var(--ink)] text-xs font-mono font-bold border border-[var(--border-ink)] shadow-[1px_1px_0_var(--border-ink)]"
                       >
                         {item}
                       </span>

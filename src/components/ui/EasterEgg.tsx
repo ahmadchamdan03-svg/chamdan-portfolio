@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles, X, Award, CheckCircle } from "lucide-react";
+import { X, Award, CheckCircle } from "lucide-react";
 
 const KONAMI_CODE = [
   "ArrowUp",
@@ -22,6 +22,10 @@ export default function EasterEgg() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && unlocked) {
+        setUnlocked(false);
+        return;
+      }
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       const expectedKey = KONAMI_CODE[inputSequence.length];
 
@@ -40,63 +44,64 @@ export default function EasterEgg() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [inputSequence]);
+  }, [inputSequence, unlocked]);
 
   if (!unlocked) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
+      className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-[#241A15]/75"
       onClick={() => setUnlocked(false)}
       role="dialog"
       aria-modal="true"
       aria-label="Easter Egg Santri Terbuka"
     >
       <div
-        className="relative max-w-md w-full p-8 rounded-3xl bg-stone-900 border-2 border-amber-500/80 shadow-2xl text-center text-white space-y-6"
+        className="relative max-w-md w-full p-8 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[8px_8px_0_var(--border-ink)] text-center text-[var(--ink)] space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          type="button"
           onClick={() => setUnlocked(false)}
           aria-label="Tutup pesan rahasia"
-          className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-white bg-stone-800 transition-colors"
+          className="absolute top-4 right-4 p-2 retro-btn-outline"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        <div className="w-16 h-16 mx-auto rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 animate-bounce">
-          <Sparkles className="w-8 h-8" />
+        <div className="w-16 h-16 mx-auto bg-[#F2D68F] border-2 border-[#241A15] shadow-[3px_3px_0_#241A15] flex items-center justify-center text-[#241A15]">
+          <Award className="w-8 h-8" aria-hidden="true" />
         </div>
 
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-500/30 text-xs font-mono uppercase tracking-wider mb-3">
-            <Award className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F2D68F] text-[#241A15] border border-[#241A15] text-xs font-mono font-bold uppercase tracking-wider mb-3">
             <span>Konami Code Diaktifkan</span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-white tracking-tight">
+          <h2 className="text-2xl font-serif font-bold text-[var(--ink)] tracking-tight">
             Barakallahu Fik!
           </h2>
-          <p className="font-arabic text-xl text-amber-300 mt-2 leading-loose">
+          <p className="font-arabic text-xl text-[var(--terra)] font-bold mt-2 leading-loose">
             طَلَبُ الْعِلْمِ فَرِيْضَةٌ عَلَى كُلِّ مُسْلِمٍ
           </p>
-          <p className="text-xs text-stone-300 mt-3 italic leading-relaxed">
+          <p className="text-xs text-[var(--ink-muted)] mt-2 italic leading-relaxed">
             &ldquo;Menuntut ilmu adalah kewajiban bagi setiap muslim.&rdquo;
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-stone-950 border border-emerald-500/30 text-left text-xs space-y-2">
-          <div className="flex items-center gap-2 text-emerald-400 font-semibold font-mono">
-            <CheckCircle className="w-4 h-4" />
-            <span>Sanad Developer Santri Terbuka</span>
+        <div className="p-4 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] text-left text-xs space-y-2">
+          <div className="flex items-center gap-2 text-[var(--terra)] font-bold font-mono">
+            <CheckCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Catatan Arsip Rahasia Terbuka</span>
           </div>
-          <p className="text-stone-300 leading-relaxed">
-            Anda berhasil menemukan fitur rahasia! Situs ini dibangun dengan dedikasi penuh memadukan tradisi keilmuan Turats Pondok Pesantren Lirboyo dengan rekayasa Next.js 16 dan Supabase.
+          <p className="text-[var(--ink)] leading-relaxed">
+            Situs ini dibangun memadukan tradisi keilmuan Turats Pondok Pesantren Lirboyo dengan rekayasa Next.js 16 dan Supabase dalam estetika Arsip Editorial Klasik.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setUnlocked(false)}
-          className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-lg"
+          className="w-full py-3 retro-btn-terra font-mono font-bold uppercase text-xs"
         >
           Lanjutkan Eksplorasi Portofolio
         </button>

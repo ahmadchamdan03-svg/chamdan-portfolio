@@ -10,7 +10,7 @@ import {
   Users,
   Mail,
   ArrowRight,
-  TrendingUp,
+  Smartphone,
 } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 
@@ -22,6 +22,7 @@ export default function AdminOverviewPage() {
     testimonials: 0,
     subscribers: 0,
     messages: 0,
+    waDevices: 0,
   });
   const [recentMessages, setRecentMessages] = useState<
     { id: string; name: string; email: string; message: string; created_at: string }[]
@@ -38,6 +39,7 @@ export default function AdminOverviewPage() {
           testCount,
           subCount,
           msgCount,
+          waCount,
           latestMsgs,
         ] = await Promise.all([
           supabase.from("projects").select("*", { count: "exact", head: true }),
@@ -46,6 +48,7 @@ export default function AdminOverviewPage() {
           supabase.from("testimonials").select("*", { count: "exact", head: true }),
           supabase.from("subscribers").select("*", { count: "exact", head: true }),
           supabase.from("messages").select("*", { count: "exact", head: true }),
+          supabase.from("wa_devices").select("*", { count: "exact", head: true }),
           supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(5),
         ]);
 
@@ -56,6 +59,7 @@ export default function AdminOverviewPage() {
           testimonials: testCount.count || 0,
           subscribers: subCount.count || 0,
           messages: msgCount.count || 0,
+          waDevices: waCount.count || 0,
         });
 
         if (latestMsgs.data) {
@@ -72,31 +76,34 @@ export default function AdminOverviewPage() {
   }, []);
 
   const statCards = [
-    { label: "Total Proyek", count: stats.projects, href: "/admin/projects", icon: FolderGit2, color: "text-emerald-400" },
-    { label: "Karya Tulis", count: stats.writings, href: "/admin/writings", icon: BookOpen, color: "text-amber-400" },
-    { label: "Foto Galeri 3D", count: stats.gallery, href: "/admin/gallery", icon: ImageIcon, color: "text-sky-400" },
-    { label: "Pelanggan Buletin", count: stats.subscribers, href: "/admin/subscribers", icon: Users, color: "text-purple-400" },
-    { label: "Pesan Masuk", count: stats.messages, href: "#messages", icon: Mail, color: "text-rose-400" },
+    { label: "Total Proyek", count: stats.projects, href: "/admin/projects", icon: FolderGit2 },
+    { label: "Karya Tulis", count: stats.writings, href: "/admin/writings", icon: BookOpen },
+    { label: "Foto Galeri 3D", count: stats.gallery, href: "/admin/gallery", icon: ImageIcon },
+    { label: "Perangkat WA", count: stats.waDevices, href: "/admin/koneksi-wa", icon: Smartphone },
+    { label: "Pelanggan Buletin", count: stats.subscribers, href: "/admin/subscribers", icon: Users },
+    { label: "Pesan Masuk", count: stats.messages, href: "#messages", icon: Mail },
   ];
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+      <div className="pb-6 border-b-2 border-[var(--border-ink)]">
+        <span className="inline-block mb-2 px-2.5 py-0.5 bg-[#F2D68F] text-[#241A15] border border-[#241A15] font-mono font-bold text-[11px] uppercase">
+          IKHTISAR KONSOL
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)]">
           Ringkasan Portofolio
         </h1>
-        <p className="text-sm text-stone-400 mt-1">
-          Selamat datang di konsol admin Ahmad Chamdan Yuwafin. Pantau dan kelola seluruh konten website Anda.
+        <p className="text-sm text-[var(--ink-muted)] mt-1">
+          Selamat datang di konsol admin Ahmad Chamdan Yuwafin. Pantau dan kelola seluruh konten website dan gateway WhatsApp.
         </p>
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading
-          ? Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="p-5 rounded-2xl bg-stone-900 border border-stone-800">
-                <Skeleton className="w-8 h-8 rounded-lg mb-3" />
+          ? Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="p-5 retro-card">
+                <Skeleton className="w-8 h-8 mb-3" />
                 <Skeleton className="w-16 h-8 mb-1" />
                 <Skeleton className="w-24 h-4" />
               </div>
@@ -107,17 +114,19 @@ export default function AdminOverviewPage() {
                 <Link
                   key={idx}
                   href={card.href}
-                  className="p-5 rounded-2xl bg-stone-900/80 hover:bg-stone-900 border border-stone-800 hover:border-emerald-500/40 transition-all group flex flex-col justify-between"
+                  className="p-5 retro-card hover:bg-[var(--bg-band)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--border-ink)] transition-all group flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs text-stone-400 font-medium">{card.label}</span>
-                    <Icon className={`w-5 h-5 ${card.color}`} />
+                    <span className="text-xs text-[var(--ink-muted)] font-mono font-bold uppercase">
+                      {card.label}
+                    </span>
+                    <Icon className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
                   </div>
                   <div className="flex items-baseline justify-between">
-                    <span className="text-3xl font-bold font-serif text-white">
+                    <span className="text-3xl font-bold font-serif text-[var(--ink)]">
                       {card.count}
                     </span>
-                    <ArrowRight className="w-4 h-4 text-stone-600 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--terra)] group-hover:translate-x-1 transition-all" aria-hidden="true" />
                   </div>
                 </Link>
               );
@@ -125,18 +134,18 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Recent Messages Section */}
-      <div id="messages" className="rounded-3xl bg-stone-900/80 border border-stone-800 p-6 sm:p-8">
-        <div className="flex items-center justify-between mb-6">
+      <div id="messages" className="retro-card p-6 sm:p-8">
+        <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[var(--border-ink)]">
           <div>
-            <h2 className="text-lg font-serif font-bold text-white flex items-center gap-2">
-              <Mail className="w-5 h-5 text-emerald-400" />
+            <h2 className="text-lg font-serif font-bold text-[var(--ink)] flex items-center gap-2">
+              <Mail className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
               <span>Pesan Masuk Terbaru</span>
             </h2>
-            <p className="text-xs text-stone-400 mt-0.5">
+            <p className="text-xs text-[var(--ink-muted)] mt-0.5">
               Pesan yang dikirimkan oleh pengunjung melalui formulir kontak.
             </p>
           </div>
-          <span className="text-xs text-stone-500 font-mono">
+          <span className="px-2.5 py-1 bg-[var(--bg-band)] border border-[var(--border-ink)] text-xs text-[var(--ink)] font-mono font-bold">
             Total {stats.messages} Pesan
           </span>
         </div>
@@ -144,56 +153,54 @@ export default function AdminOverviewPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="w-full h-16 rounded-xl" />
+              <Skeleton key={i} className="w-full h-16" />
             ))}
           </div>
         ) : recentMessages.length === 0 ? (
-          <div className="p-8 text-center text-sm text-stone-500">
+          <div className="p-8 text-center text-sm font-mono text-[var(--ink-muted)]">
             Belum ada pesan masuk yang tersimpan di database.
           </div>
         ) : (
-          <div className="divide-y divide-stone-800/80">
+          <div className="divide-y-2 divide-dashed divide-[var(--border-ink)]/40">
             {recentMessages.map((msg) => {
-              // Parse sentiment if present
               let sentimentLabel = "SILATURAHMI";
-              let badgeColor = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+              let badgeColor = "bg-[var(--bg-band)] text-[var(--ink)] border-[var(--border-ink)]";
               let cleanMessage = msg.message;
 
               if (msg.message.startsWith("[HOT_LEAD]")) {
                 sentimentLabel = "PROSPEK (HOT LEAD)";
-                badgeColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                badgeColor = "bg-[#F2D68F] text-[#241A15] border-[#241A15]";
                 cleanMessage = msg.message.replace("[HOT_LEAD]", "").trim();
               } else if (msg.message.startsWith("[INQUIRY]")) {
                 sentimentLabel = "PERTANYAAN (INQUIRY)";
-                badgeColor = "bg-sky-500/10 text-sky-400 border-sky-500/30";
+                badgeColor = "bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border-[var(--border-ink)]";
                 cleanMessage = msg.message.replace("[INQUIRY]", "").trim();
               } else if (msg.message.startsWith("[SPAM]")) {
                 sentimentLabel = "TERINDIKASI SPAM";
-                badgeColor = "bg-rose-500/10 text-rose-400 border-rose-500/30";
+                badgeColor = "bg-[var(--alert-tint)] text-[var(--alert)] border-[var(--alert)]";
                 cleanMessage = msg.message.replace("[SPAM]", "").trim();
               } else if (msg.message.startsWith("[GENERAL]")) {
                 sentimentLabel = "SILATURAHMI";
-                badgeColor = "bg-stone-500/10 text-stone-300 border-stone-500/20";
                 cleanMessage = msg.message.replace("[GENERAL]", "").trim();
               }
 
               return (
                 <div key={msg.id} className="py-4 first:pt-0 last:pb-0 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-stone-200">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-sm text-[var(--ink)]">
                         {msg.name}
                       </span>
-                      <span className="text-xs text-stone-400 font-normal">
+                      <span className="text-xs text-[var(--ink-muted)] font-mono">
                         (&lt;{msg.email}&gt;)
                       </span>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded border ${badgeColor}`}
+                        className={`text-[10px] font-mono font-bold px-2 py-0.5 border ${badgeColor}`}
                       >
                         {sentimentLabel}
                       </span>
                     </div>
-                    <span className="text-[11px] text-stone-500 font-mono">
+                    <span className="text-[11px] text-[var(--ink-muted)] font-mono">
                       {new Date(msg.created_at).toLocaleDateString("id-ID", {
                         day: "numeric",
                         month: "short",
@@ -201,7 +208,7 @@ export default function AdminOverviewPage() {
                       })}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 leading-relaxed">
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                     {cleanMessage}
                   </p>
                 </div>

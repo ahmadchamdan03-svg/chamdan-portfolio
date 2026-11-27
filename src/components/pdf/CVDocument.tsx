@@ -13,25 +13,25 @@ const styles = StyleSheet.create({
     padding: 36,
     fontFamily: "Helvetica",
     fontSize: 9,
-    color: "#1c1917",
+    color: "#241A15",
     backgroundColor: "#ffffff",
     lineHeight: 1.4,
   },
   header: {
     borderBottomWidth: 2,
-    borderBottomColor: "#047857",
+    borderBottomColor: "#A63D22",
     paddingBottom: 14,
     marginBottom: 16,
   },
   name: {
     fontSize: 22,
     fontWeight: "bold",
-    color: "#064e3b",
+    color: "#241A15",
     letterSpacing: 0.5,
   },
   title: {
     fontSize: 10,
-    color: "#b45309",
+    color: "#8A5A00",
     marginTop: 3,
     fontWeight: "bold",
   },
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontWeight: "bold",
-    color: "#064e3b",
+    color: "#A63D22",
     textTransform: "uppercase",
     borderBottomWidth: 1,
     borderBottomColor: "#e7e5e4",
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 9,
     fontWeight: "bold",
-    color: "#1c1917",
+    color: "#241A15",
   },
   itemPeriod: {
     fontSize: 8,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   itemSubtitle: {
     fontSize: 8,
-    color: "#047857",
+    color: "#1E5266",
     fontWeight: "bold",
     marginTop: 1,
   },

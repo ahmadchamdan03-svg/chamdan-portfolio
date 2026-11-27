@@ -117,89 +117,92 @@ export default function AdminGalleryPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-[var(--border-ink)]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-2.5">
-            <ImageIcon className="w-7 h-7 text-sky-400" />
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] flex items-center gap-2.5">
+            <ImageIcon className="w-7 h-7 text-[var(--terra)]" aria-hidden="true" />
             <span>Galeri 3D Interaktif</span>
           </h1>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
-            Kelola foto-foto yang berputar pada silinder 3D di halaman utama portofolio.
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
+            Kelola foto yang berputar pada silinder 3D di halaman utama portofolio.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setFormOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-terra font-mono font-bold text-xs"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Tambah Foto Baru</span>
         </button>
       </div>
 
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center gap-3 text-xs ${
+          className={`p-4 flex items-center gap-3 text-xs font-mono font-bold border-2 ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/80 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           {statusMsg.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           )}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Form Drawer */}
       {formOpen && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-stone-900 border border-stone-800 shadow-2xl">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-stone-800">
-            <h2 className="text-lg font-serif font-bold text-white">
+        <div className="p-6 sm:p-8 retro-card shadow-[6px_6px_0_var(--border-ink)]">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[var(--border-ink)]">
+            <h2 className="text-lg font-serif font-bold text-[var(--ink)]">
               Tambah Foto ke Galeri 3D
             </h2>
             <button
+              type="button"
               onClick={() => setFormOpen(false)}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
+              aria-label="Tutup form galeri"
+              className="p-1.5 retro-btn-outline"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="gall-title" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 Keterangan / Judul Foto *
               </label>
               <input
+                id="gall-title"
                 type="text"
                 required
-                placeholder="Contoh: Majelis Pembacaan Kitab Ihya' Ulumiddin"
+                placeholder="Majelis Pembacaan Kitab Ihya' Ulumiddin"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                className="w-full px-3.5 py-2.5 retro-input text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="gall-url" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 File Gambar / URL *
               </label>
               <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
                 <input
+                  id="gall-url"
                   type="text"
                   required
                   placeholder="URL gambar atau unggah file..."
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="flex-grow px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="flex-grow px-3.5 py-2.5 retro-input text-xs"
                 />
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs text-stone-200 cursor-pointer border border-stone-700 shrink-0">
-                  <Upload className="w-3.5 h-3.5" />
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-outline text-xs font-mono font-bold shrink-0">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{uploading ? "Mengunggah..." : "Unggah File"}</span>
                   <input
                     type="file"
@@ -212,20 +215,20 @@ export default function AdminGalleryPage() {
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-end gap-3 border-t border-stone-800">
+            <div className="pt-4 flex items-center justify-end gap-3 border-t-2 border-[var(--border-ink)]/30">
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs text-stone-400 hover:text-white"
+                className="px-4 py-2 retro-btn-outline text-xs font-mono font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-terra font-mono font-bold text-xs disabled:opacity-50"
               >
-                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                 <span>Simpan Foto</span>
               </button>
             </div>
@@ -233,26 +236,25 @@ export default function AdminGalleryPage() {
         </div>
       )}
 
-      {/* Gallery Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         {loading ? (
           Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 p-4">
-              <Skeleton className="w-full aspect-[4/3] rounded-xl mb-3" />
+            <div key={i} className="retro-card p-4">
+              <Skeleton className="w-full aspect-[4/3] mb-3" />
               <Skeleton className="w-3/4 h-4" />
             </div>
           ))
         ) : items.length === 0 ? (
-          <div className="col-span-full p-10 text-center text-sm text-stone-500">
+          <div className="col-span-full p-10 text-center text-sm font-mono text-[var(--ink-muted)] retro-card">
             Belum ada foto dalam galeri 3D.
           </div>
         ) : (
           items.map((item) => (
             <div
               key={item.id}
-              className="group relative rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-md hover:border-emerald-500/40 transition-all"
+              className="group relative overflow-hidden retro-card"
             >
-              <div className="relative w-full aspect-[4/3] bg-stone-950">
+              <div className="relative w-full aspect-[4/3] bg-[var(--bg-band)] border-b-2 border-[var(--border-ink)]">
                 <Image
                   src={item.image_url}
                   alt={`Preview foto galeri: ${item.title}`}
@@ -263,16 +265,17 @@ export default function AdminGalleryPage() {
               </div>
 
               <div className="p-4 flex items-center justify-between gap-3">
-                <h3 className="text-xs font-semibold text-white line-clamp-1">
+                <h3 className="text-xs font-serif font-bold text-[var(--ink)] line-clamp-1">
                   {item.title}
                 </h3>
                 <button
+                  type="button"
                   onClick={() => handleDelete(item.id)}
                   aria-label={`Hapus foto ${item.title}`}
-                  className="p-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 transition-colors shrink-0"
+                  className="p-1.5 bg-[var(--alert-tint)] hover:bg-[var(--alert)] text-[var(--alert)] hover:text-[#FFFDF8] border border-[var(--alert)] transition-colors shrink-0"
                   title="Hapus"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>

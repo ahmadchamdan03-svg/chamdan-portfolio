@@ -38,7 +38,6 @@ export default function Navbar({
   const { theme, setTheme } = useTheme();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // --- Smart Hide-on-Scroll with Framer Motion (Fase 89) ---
   const { scrollY } = useScroll();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -60,17 +59,24 @@ export default function Navbar({
     setMounted(true);
   }, []);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setSettingsOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSettingsOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
     if (settingsOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
+      document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [settingsOpen]);
@@ -149,45 +155,55 @@ export default function Navbar({
 
   return (
     <>
-      {/* Unified Floating Glassmorphism Pill Navbar (Fase 86 & 89) */}
+      {/* Top Folio Editorial Navbar */}
       <motion.nav
         animate={isVisible ? "visible" : "hidden"}
         variants={{
           visible: { y: 0, opacity: 1 },
           hidden: { y: "-150%", opacity: 0 },
         }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="fixed top-4 inset-x-4 md:max-w-6xl mx-auto rounded-full backdrop-blur-xl bg-white/70 dark:bg-black/50 border border-white/20 dark:border-white/10 shadow-lg px-4 md:px-6 py-2.5 flex items-center justify-between z-[100]"
+        transition={{ duration: 0.25, ease: "easeInOut" }}
+        className="fixed top-3 inset-x-3 md:max-w-6xl mx-auto bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] px-4 md:px-6 py-2.5 flex items-center justify-between z-[100]"
         aria-label="Navigasi Utama Portofolio"
       >
-        {/* Left: Brand Logo Emblem */}
+        {/* Left: Brand Seal Emblem */}
         <Link
           href="#home"
-          className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-full overflow-hidden shadow-md hover:scale-105 transition-all duration-200 border border-emerald-600/40 bg-stone-900"
+          className="flex-shrink-0 flex items-center gap-2.5 group"
           aria-label="Ahmad Chamdan Yuwafin : Kembali ke Beranda"
         >
-          <Image
-            src="/images/logo.png"
-            width={40}
-            height={40}
-            alt="Logo Chamdan"
-            className="w-full h-full object-cover rounded-full"
-            priority
-          />
+          <span className="w-10 h-10 rounded-full overflow-hidden border-2 border-[var(--border-ink)] bg-[var(--bg-paper)] shadow-[2px_2px_0_var(--border-ink)] group-hover:-translate-y-0.5 transition-transform">
+            <Image
+              src="/images/logo.png"
+              width={40}
+              height={40}
+              alt="Logo Chamdan"
+              className="w-full h-full object-cover"
+              priority
+            />
+          </span>
+          <span className="hidden lg:flex flex-col leading-none">
+            <span className="font-serif font-bold text-sm text-[var(--ink)] tracking-tight">
+              CHAMDAN
+            </span>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mt-0.5">
+              Khadimul Ilmi
+            </span>
+          </span>
         </Link>
 
-        {/* Center: Desktop Navigation Menu (Transparent flexbox, active pill) */}
-        <div className="hidden md:flex items-center gap-6 text-sm font-medium">
+        {/* Center: Desktop Archival Index Tabs */}
+        <div className="hidden md:flex items-center gap-1.5 text-sm font-medium">
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={`transition-all duration-200 ${
+                className={`px-3.5 py-1.5 transition-all duration-150 font-mono text-xs uppercase tracking-wider ${
                   isActive
-                    ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white px-4 py-1.5 rounded-full font-semibold shadow-sm"
-                    : "text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white"
+                    ? "bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] font-bold shadow-[2px_2px_0_#241A15]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-band)] border-2 border-transparent"
                 }`}
               >
                 {getLabel(item)}
@@ -196,12 +212,11 @@ export default function Navbar({
           })}
         </div>
 
-        {/* Right: Consolidated Cluster (Contact CTA, Settings Dropdown, Mobile Menu Toggle) */}
-        <div className="flex items-center gap-3 shrink-0" ref={dropdownRef}>
-          {/* Contact Me CTA */}
+        {/* Right: Contact Stamp, Settings, & Mobile Toggle */}
+        <div className="flex items-center gap-2.5 shrink-0" ref={dropdownRef}>
           <a
             href="#contact"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#064e3b] hover:bg-[#022c22] text-[#fef3c7] text-xs font-semibold transition-all duration-200 shadow-md border border-emerald-600/40"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 retro-btn-terra text-xs font-mono font-bold uppercase tracking-wider"
           >
             <span>
               {currentLang === "AR"
@@ -210,52 +225,55 @@ export default function Navbar({
                 ? "Contact Me"
                 : "Hubungi Saya"}
             </span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#fbbf24]" />
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
-          {/* Consolidated Settings Dropdown Trigger */}
           <button
             type="button"
             onClick={() => setSettingsOpen(!settingsOpen)}
-            className={`flex items-center justify-center w-9 h-9 rounded-full bg-white/80 dark:bg-stone-900/80 backdrop-blur-md border transition-all duration-200 shadow-sm cursor-pointer ${
+            className={`flex items-center justify-center w-10 h-10 border-2 border-[var(--border-ink)] transition-all shadow-[2px_2px_0_var(--border-ink)] ${
               settingsOpen
-                ? "border-emerald-500 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/30"
-                : "border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600"
+                ? "bg-[#F2D68F] text-[#241A15]"
+                : "bg-[var(--bg-band)] text-[var(--ink)] hover:bg-[var(--bg-paper)]"
             }`}
             aria-label="Pengaturan, Bahasa, Tema & Menu Cepat"
+            aria-expanded={settingsOpen}
             title="Pengaturan & Preferensi"
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          {/* Mobile Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white/80 dark:bg-stone-900/80 text-stone-800 dark:text-white border border-stone-300 dark:border-stone-700 shadow-sm cursor-pointer"
+            className="md:hidden flex items-center justify-center w-10 h-10 bg-[var(--bg-band)] text-[var(--ink)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0_var(--border-ink)]"
             aria-label={mobileMenuOpen ? "Tutup Menu Navigasi" : "Buka Menu Navigasi"}
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? (
+              <X className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Menu className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
 
-          {/* Dropdown Popover */}
+          {/* Settings Ledger Popover */}
           {settingsOpen && (
-            <div className="absolute right-0 top-12 z-50 w-64 rounded-2xl bg-stone-900/95 backdrop-blur-2xl border border-stone-700/80 p-4 shadow-2xl text-stone-100 flex flex-col gap-3 animate-in fade-in slide-in-from-top-2 duration-150">
-              {/* Language Switcher */}
+            <div className="absolute right-0 top-14 z-50 w-68 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] p-4 shadow-[6px_6px_0_var(--border-ink)] text-[var(--ink)] flex flex-col gap-3">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400 block mb-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] block mb-2">
                   Bahasa / Language
                 </span>
-                <div className="grid grid-cols-3 gap-1 bg-stone-950/80 p-1 rounded-xl border border-stone-800">
+                <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-band)] p-1 border-2 border-[var(--border-ink)]">
                   {(["ID", "EN", "AR"] as const).map((l) => (
                     <button
                       key={l}
                       type="button"
                       onClick={() => handleLangSelect(l)}
-                      className={`py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      className={`py-1.5 text-xs font-mono font-bold transition-all ${
                         currentLang === l
-                          ? "bg-emerald-600 text-white shadow-sm"
-                          : "text-stone-400 hover:text-white hover:bg-stone-800"
+                          ? "bg-[var(--terra)] text-[#FFFDF8] border border-[var(--border-ink)]"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-card)]"
                       }`}
                     >
                       {l}
@@ -264,24 +282,25 @@ export default function Navbar({
                 </div>
               </div>
 
-              {/* Theme & Audio Row */}
-              <div className="pt-2 border-t border-stone-800 flex items-center justify-between">
-                <span className="text-xs text-stone-300 font-medium">Tema Gelap / Terang</span>
+              <div className="pt-2 border-t-2 border-[var(--border-ink)]/20 flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--ink)]">
+                  Mode Kertas / Tinta
+                </span>
                 {mounted && (
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs text-stone-200 border border-stone-700 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-band)] hover:bg-[#F2D68F] hover:text-[#241A15] text-xs font-mono font-bold text-[var(--ink)] border-2 border-[var(--border-ink)] transition-colors"
                   >
                     {theme === "dark" ? (
                       <>
-                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                        <Sun className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Gelap</span>
                       </>
                     ) : (
                       <>
-                        <Moon className="w-3.5 h-3.5 text-stone-300" />
-                        <span>Terang</span>
+                        <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Krem</span>
                       </>
                     )}
                   </button>
@@ -289,32 +308,32 @@ export default function Navbar({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs text-stone-300 font-medium">Audio Ambien</span>
+                <span className="text-xs font-semibold text-[var(--ink)]">
+                  Audio Ambien
+                </span>
                 <AmbientAudio />
               </div>
 
-              {/* Quick Search trigger */}
               <button
                 type="button"
                 onClick={triggerSearch}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-stone-800/80 hover:bg-stone-800 border border-stone-700/80 text-xs text-stone-200 cursor-pointer transition-colors"
+                className="w-full flex items-center justify-between px-3 py-2 bg-[var(--bg-band)] hover:bg-[#F2D68F] hover:text-[#241A15] border-2 border-[var(--border-ink)] text-xs font-semibold transition-colors"
               >
-                <div className="flex items-center gap-2">
-                  <Search className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="flex items-center gap-2">
+                  <Search className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
                   <span>Cari Cepat</span>
-                </div>
-                <span className="font-mono text-[10px] text-stone-400 bg-stone-900 px-1.5 py-0.5 rounded border border-stone-700">
+                </span>
+                <span className="font-mono text-[10px] font-bold bg-[var(--bg-card)] text-[var(--ink)] px-1.5 py-0.5 border border-[var(--border-ink)]">
                   Cmd K
                 </span>
               </button>
 
-              {/* Admin Portal Link */}
               <Link
                 href="/login"
                 onClick={() => setSettingsOpen(false)}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/40 border border-emerald-600/30 text-xs text-emerald-300 font-medium transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 retro-btn-petrol text-xs font-mono font-bold uppercase tracking-wider"
               >
-                <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Admin Login</span>
               </Link>
             </div>
@@ -322,18 +341,18 @@ export default function Navbar({
         </div>
       </motion.nav>
 
-      {/* Mobile Drawer (Appears below floating pill) */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-x-4 top-20 z-[100] bg-stone-900/95 backdrop-blur-xl border border-white/15 rounded-2xl p-4 shadow-2xl flex flex-col gap-2 pointer-events-auto md:hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="fixed inset-x-3 top-20 z-[100] bg-[var(--bg-card)] border-2 border-[var(--border-ink)] p-4 shadow-[6px_6px_0_var(--border-ink)] flex flex-col gap-2 md:hidden">
           {navItems.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
               onClick={() => setMobileMenuOpen(false)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              className={`px-4 py-3 text-sm font-mono uppercase tracking-wider border-2 transition-colors ${
                 activeSection === item.id
-                  ? "bg-[#064e3b] text-[#fbbf24] font-semibold"
-                  : "text-stone-200 hover:bg-white/10"
+                  ? "bg-[#F2D68F] text-[#241A15] border-[#241A15] font-bold"
+                  : "bg-[var(--bg-band)] text-[var(--ink)] border-transparent hover:border-[var(--border-ink)]"
               }`}
             >
               {getLabel(item)}
@@ -342,7 +361,7 @@ export default function Navbar({
           <a
             href="#contact"
             onClick={() => setMobileMenuOpen(false)}
-            className="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#064e3b] text-[#fef3c7] font-semibold text-sm"
+            className="mt-2 flex items-center justify-center gap-2 px-4 py-3 retro-btn-terra font-mono font-bold text-xs uppercase tracking-wider"
           >
             <span>
               {currentLang === "AR"
@@ -351,7 +370,7 @@ export default function Navbar({
                 ? "Contact Me"
                 : "Hubungi Saya"}
             </span>
-            <ArrowUpRight className="w-4 h-4 text-[#fbbf24]" />
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
       )}

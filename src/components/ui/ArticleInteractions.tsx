@@ -18,7 +18,6 @@ export default function ArticleInteractions({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  // Calculate read time: average 200 words per minute
   const words = text ? text.trim().split(/\s+/).length : 0;
   const readTimeMinutes = Math.max(1, Math.ceil(words / 200));
 
@@ -47,11 +46,10 @@ export default function ArticleInteractions({
     if (navigator.share) {
       try {
         await navigator.share(shareData);
-      } catch (err) {
-        // User cancelled or share failed
+      } catch {
+        // Cancelled
       }
     } else {
-      // Fallback copy to clipboard
       await navigator.clipboard.writeText(
         `*${title}*\nOleh Ahmad Chamdan Yuwafin\n\nBaca selengkapnya di: ${window.location.href}`
       );
@@ -67,43 +65,43 @@ export default function ArticleInteractions({
 
   return (
     <>
-      {/* Sticky Reading Progress Bar */}
       <div
-        className="fixed top-0 left-0 right-0 h-1 bg-emerald-500/20 z-[999] pointer-events-none"
+        className="fixed top-0 left-0 right-0 h-1.5 bg-[var(--bg-band)] z-[999] pointer-events-none"
         aria-hidden="true"
       >
         <div
-          className="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-75 ease-out"
+          className="h-full bg-[var(--terra)] transition-all duration-75 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      {/* Meta Bar: Read Time, Share, Print */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-mono">
-          <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-band)] border border-[var(--border-ink)] text-[var(--ink)] font-mono font-bold">
+          <Clock className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
           <span>{readTimeMinutes} mnt baca</span>
         </span>
 
         <button
+          type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-400 font-mono transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1 retro-btn-outline font-mono font-bold"
           title="Bagikan Risalah"
         >
           {copied ? (
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
           ) : (
-            <Share2 className="w-3.5 h-3.5" />
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
           )}
           <span>{copied ? "Tautan Tersalin!" : "Bagikan"}</span>
         </button>
 
         <button
+          type="button"
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-mono transition-colors print:hidden"
+          className="inline-flex items-center gap-1.5 px-3 py-1 retro-btn-mustard font-mono font-bold print:hidden"
           title="Cetak atau Simpan PDF"
         >
-          <Printer className="w-3.5 h-3.5" />
+          <Printer className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Cetak / PDF</span>
         </button>
       </div>

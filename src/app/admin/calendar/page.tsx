@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { CalendarNote, PingHistory, Schedule, SiteConfig } from "@/types/database";
+import { CalendarNote, PingHistory, Schedule } from "@/types/database";
 import {
   CalendarDays,
   ChevronLeft,
@@ -14,12 +14,9 @@ import {
   Loader2,
   Activity,
   X,
-  BookOpen,
-  Calendar,
   Clock,
-  Sparkles,
+  BookOpen,
 } from "lucide-react";
-import Skeleton from "@/components/ui/Skeleton";
 
 export default function AdminCalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -27,21 +24,18 @@ export default function AdminCalendarPage() {
     new Date().toISOString().split("T")[0]
   );
 
-  // Data states
   const [notes, setNotes] = useState<CalendarNote[]>([]);
-  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [, setSchedules] = useState<Schedule[]>([]);
   const [pingHistory, setPingHistory] = useState<PingHistory[]>([]);
   const [nextPingDate, setNextPingDate] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
-  // Manual Ping State
   const [pinging, setPinging] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
 
-  // Note Modal State
   const [modalOpen, setFormModalOpen] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
   const [noteTitle, setNoteTitle] = useState("");
@@ -51,23 +45,26 @@ export default function AdminCalendarPage() {
     fetchAllCalendarData();
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && modalOpen) setFormModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
   async function fetchAllCalendarData() {
     setLoading(true);
     try {
-      // 1. Fetch calendar notes
       const { data: notesData } = await supabase
         .from("calendar_notes")
         .select("*")
         .order("created_at", { ascending: false });
       if (notesData) setNotes(notesData);
 
-      // 2. Fetch schedules
-      const { data: schedData } = await supabase
-        .from("schedules")
-        .select("*");
+      const { data: schedData } = await supabase.from("schedules").select("*");
       if (schedData) setSchedules(schedData);
 
-      // 3. Fetch ping history
       const { data: pingData } = await supabase
         .from("ping_history")
         .select("*")
@@ -75,7 +72,6 @@ export default function AdminCalendarPage() {
         .limit(10);
       if (pingData) setPingHistory(pingData);
 
-      // 4. Fetch site config for next_ping_date
       const { data: cfg } = await supabase
         .from("site_config")
         .select("next_ping_date")
@@ -89,7 +85,6 @@ export default function AdminCalendarPage() {
     }
   }
 
-  // Handle Manual Ping
   const handleManualPing = async () => {
     setPinging(true);
     setStatusMsg(null);
@@ -112,7 +107,6 @@ export default function AdminCalendarPage() {
     }
   };
 
-  // Add Note
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteTitle.trim()) return;
@@ -144,7 +138,6 @@ export default function AdminCalendarPage() {
     }
   };
 
-  // Delete Note
   const handleDeleteNote = async (id: string, title: string) => {
     if (!confirm(`Hapus catatan "${title}"?`)) return;
     try {
@@ -157,11 +150,9 @@ export default function AdminCalendarPage() {
     }
   };
 
-  // Calendar Math
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-
-  const firstDayIndex = new Date(year, month, 1).getDay(); // 0 is Sunday
+  const firstDayIndex = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const monthNamesID = [
@@ -177,7 +168,6 @@ export default function AdminCalendarPage() {
     setSelectedDate(today.toISOString().split("T")[0]);
   };
 
-  // Format Islamic Date
   const getHijriDate = (d: Date) => {
     try {
       const formatter = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
@@ -202,20 +192,16 @@ export default function AdminCalendarPage() {
     }
   };
 
-  // Days Grid Generator
   const calendarCells = [];
-  // Empty slots for previous month offset
   for (let i = 0; i < firstDayIndex; i++) {
     calendarCells.push(null);
   }
-  // Days of current month
   for (let d = 1; d <= daysInMonth; d++) {
     const cellDate = new Date(year, month, d);
     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     calendarCells.push({ dayNumber: d, dateStr, dateObj: cellDate });
   }
 
-  // Selected date notes & events
   const selectedNotes = notes.filter((n) => n.date === selectedDate);
   const selectedPings = pingHistory.filter(
     (p) => p.pinged_at?.split("T")[0] === selectedDate
@@ -224,173 +210,172 @@ export default function AdminCalendarPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-[var(--border-ink)]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 font-mono mb-1">
-            <CalendarDays className="w-4 h-4" />
-            <span>Kalender Masehi & Hijriah</span>
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--terra)] font-mono mb-1">
+            <CalendarDays className="w-4 h-4" aria-hidden="true" />
+            <span>Kalender Masehi &amp; Hijriah</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] tracking-tight">
             Kalender &amp; Auto-Ping Supabase
           </h1>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
             Agenda jadwal santri, catatan harian, dan sistem pemantauan ping otomatis 6 harian.
           </p>
         </div>
 
-        {/* Action Buttons: Manual Ping & Add Note */}
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
+            type="button"
             onClick={handleManualPing}
             disabled={pinging}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs sm:text-sm transition-all shadow-md cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-mustard font-mono font-bold text-xs sm:text-sm disabled:opacity-50"
             title="Kirim query ringan SELECT 1 ke Supabase dan reset jadwal berikutnya +6 hari"
           >
             {pinging ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 <span>Mem-ping Supabase...</span>
               </>
             ) : (
               <>
-                <Activity className="w-4 h-4" />
+                <Activity className="w-4 h-4" aria-hidden="true" />
                 <span>Ping Supabase Sekarang</span>
               </>
             )}
           </button>
 
           <button
+            type="button"
             onClick={() => setFormModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-terra text-xs sm:text-sm font-mono font-bold"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Tambah Catatan</span>
           </button>
         </div>
       </div>
 
-      {/* Status Alert */}
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center justify-between text-xs sm:text-sm ${
+          className={`p-4 flex items-center justify-between text-xs sm:text-sm border-2 font-mono font-bold ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/70 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/70 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {statusMsg.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
             <span>{statusMsg.text}</span>
           </div>
           <button
+            type="button"
             onClick={() => setStatusMsg(null)}
-            className="text-stone-400 hover:text-stone-200"
+            aria-label="Tutup pemberitahuan"
+            className="p-1"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Auto-Ping Status Pill Strip */}
+      {/* Auto-Ping Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-stone-900/60 border border-stone-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-950/80 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-            <Activity className="w-5 h-5" />
+        <div className="p-4 retro-card flex items-center gap-3">
+          <div className="w-10 h-10 bg-[var(--petrol-tint)] border-2 border-[var(--border-ink)] flex items-center justify-center text-[var(--petrol-ink)] shrink-0">
+            <Activity className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <div className="text-[11px] font-mono text-stone-400">Jadwal Ping Berikutnya</div>
-            <div className="text-sm font-bold font-mono text-emerald-400">
+            <div className="text-[11px] font-mono text-[var(--ink-muted)]">Jadwal Ping Berikutnya</div>
+            <div className="text-sm font-bold font-mono text-[var(--terra)]">
               {nextPingDate || "Belum diset"}
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-stone-900/60 border border-stone-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-            <Clock className="w-5 h-5" />
+        <div className="p-4 retro-card flex items-center gap-3">
+          <div className="w-10 h-10 bg-[#F2D68F] border-2 border-[#241A15] flex items-center justify-center text-[#241A15] shrink-0">
+            <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <div className="text-[11px] font-mono text-stone-400">Interval Rutin Vercel Cron</div>
-            <div className="text-sm font-bold font-mono text-amber-300">
-              Setiap 6 Hari Sekali (00:00 UTC)
+            <div className="text-[11px] font-mono text-[var(--ink-muted)]">Interval Rutin Vercel Cron</div>
+            <div className="text-sm font-bold font-mono text-[var(--ink)]">
+              Setiap 6 Hari (00:00 UTC)
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-stone-900/60 border border-stone-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-950/80 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
-            <Sparkles className="w-5 h-5" />
+        <div className="p-4 retro-card flex items-center gap-3">
+          <div className="w-10 h-10 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] flex items-center justify-center text-[var(--terra)] shrink-0">
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <div className="text-[11px] font-mono text-stone-400">Bulan Hijriah Saat Ini</div>
-            <div className="text-sm font-serif font-bold text-blue-300">
+            <div className="text-[11px] font-mono text-[var(--ink-muted)]">Bulan Hijriah Saat Ini</div>
+            <div className="text-sm font-serif font-bold text-[var(--ink)]">
               {getFullHijriMonth(currentDate)}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Dual Calendar Grid & Details Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Calendar Grid */}
-        <div className="lg:col-span-8 rounded-3xl border border-stone-800 bg-stone-900/50 backdrop-blur-xl p-5 sm:p-6 space-y-4">
-          {/* Calendar Month Navigation Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-stone-800">
+        <div className="lg:col-span-8 retro-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[var(--border-ink)]">
             <div className="flex items-center gap-3">
-              <h2 className="text-lg sm:text-xl font-serif font-bold text-white">
+              <h2 className="text-lg sm:text-xl font-serif font-bold text-[var(--ink)]">
                 {monthNamesID[month]} {year}
               </h2>
-              <span className="text-xs font-serif text-emerald-400 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/30">
+              <span className="text-xs font-serif font-bold text-[#241A15] px-2.5 py-1 bg-[#F2D68F] border border-[#241A15]">
                 {getFullHijriMonth(currentDate)}
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={resetToToday}
-                className="px-3 py-1.5 rounded-lg bg-stone-800 text-stone-300 hover:text-white text-xs font-mono transition-colors"
+                className="px-3 py-1.5 retro-btn-outline text-xs font-mono font-bold"
               >
                 Hari Ini
               </button>
               <button
+                type="button"
                 onClick={prevMonth}
                 aria-label="Bulan sebelumnya"
-                className="p-1.5 rounded-lg bg-stone-800 text-stone-300 hover:text-white transition-colors"
+                className="p-1.5 retro-btn-outline"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
+                type="button"
                 onClick={nextMonth}
                 aria-label="Bulan berikutnya"
-                className="p-1.5 rounded-lg bg-stone-800 text-stone-300 hover:text-white transition-colors"
+                className="p-1.5 retro-btn-outline"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Weekday Labels (Sun to Sat) */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-mono text-stone-400 uppercase tracking-wider pb-1">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-mono font-bold text-[var(--ink-muted)] uppercase tracking-wider pb-1">
             {["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"].map((w, i) => (
-              <div key={w} className={i === 0 ? "text-red-400 font-bold" : ""}>
+              <div key={w} className={i === 0 ? "text-[var(--alert)]" : ""}>
                 {w}
               </div>
             ))}
           </div>
 
-          {/* Date Cells Grid */}
           <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {calendarCells.map((cell, idx) => {
               if (!cell) {
                 return (
                   <div
                     key={`empty-${idx}`}
-                    className="min-h-[70px] sm:min-h-[85px] rounded-xl bg-stone-950/20 border border-stone-850/40 opacity-30"
+                    className="min-h-[70px] sm:min-h-[85px] bg-[var(--bg-band)]/40 border border-[var(--border-ink)]/20 opacity-40"
                   />
                 );
               }
@@ -404,101 +389,97 @@ export default function AdminCalendarPage() {
               );
 
               return (
-                <div
+                <button
+                  type="button"
                   key={cell.dateStr}
                   onClick={() => setSelectedDate(cell.dateStr)}
-                  className={`min-h-[70px] sm:min-h-[85px] p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`min-h-[70px] sm:min-h-[85px] p-2 border-2 text-left transition-all flex flex-col justify-between ${
                     isSelected
-                      ? "bg-emerald-950/60 border-emerald-500 shadow-md shadow-emerald-950/40"
+                      ? "bg-[#F2D68F] text-[#241A15] border-[#241A15] shadow-[3px_3px_0_#241A15]"
                       : isToday
-                      ? "bg-stone-800/80 border-amber-500/60"
-                      : "bg-stone-950/60 border-stone-800/80 hover:border-stone-700"
+                      ? "bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border-[var(--petrol)]"
+                      : "bg-[var(--bg-paper)] text-[var(--ink)] border-[var(--border-ink)]/40 hover:border-[var(--border-ink)]"
                   }`}
                 >
-                  {/* Top row: Gregorian Day & Hijri Day */}
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between w-full">
                     <span
                       className={`text-xs sm:text-sm font-bold font-mono ${
-                        isToday
-                          ? "text-amber-400 font-black"
-                          : isSelected
-                          ? "text-emerald-300"
-                          : "text-stone-200"
+                        isToday && !isSelected ? "text-[var(--terra)]" : ""
                       }`}
                     >
                       {cell.dayNumber}
                     </span>
 
-                    <span className="text-[10px] font-serif text-stone-500 leading-none">
+                    <span className="text-[10px] font-serif opacity-75 leading-none">
                       {getHijriDate(cell.dateObj).split(" ")[0]}
                     </span>
                   </div>
 
-                  {/* Indicators / Event badges */}
-                  <div className="space-y-1 mt-1">
+                  <div className="space-y-1 mt-1 w-full">
                     {isNextPing && (
-                      <div className="inline-flex items-center gap-1 px-1 py-0.5 rounded text-[9px] font-mono bg-emerald-500 text-stone-950 font-bold">
-                        <Activity className="w-2.5 h-2.5" />
+                      <div className="inline-flex items-center gap-1 px-1 py-0.5 text-[9px] font-mono bg-[var(--terra)] text-[#FFFDF8] font-bold">
+                        <Activity className="w-2.5 h-2.5" aria-hidden="true" />
                         <span className="hidden sm:inline">Next Ping</span>
                       </div>
                     )}
 
                     {dayPings.length > 0 && (
-                      <div className="w-2 h-2 rounded-full bg-amber-400 inline-block mr-1" title="Pernah di-ping" />
+                      <div
+                        className="w-2 h-2 bg-[var(--petrol)] inline-block mr-1 border border-[var(--border-ink)]"
+                        title="Pernah di-ping"
+                      />
                     )}
 
                     {dayNotes.length > 0 && (
-                      <div className="px-1.5 py-0.5 rounded text-[9px] bg-stone-800 text-stone-300 truncate max-w-full">
+                      <div className="px-1.5 py-0.5 text-[9px] bg-[var(--bg-card)] border border-[var(--border-ink)] text-[var(--ink)] truncate max-w-full font-mono">
                         {dayNotes[0].title}
                       </div>
                     )}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Right Column: Day Details & Agenda */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-3xl border border-stone-800 bg-stone-900/50 backdrop-blur-xl p-6 space-y-5">
+          <div className="retro-card p-6 space-y-5">
             <div>
-              <div className="text-xs font-mono text-emerald-400 uppercase tracking-wider mb-1">
+              <div className="text-xs font-mono font-bold text-[var(--terra)] uppercase tracking-wider mb-1">
                 Agenda Tanggal Terpilih
               </div>
-              <h3 className="text-lg sm:text-xl font-serif font-bold text-white">
+              <h3 className="text-lg sm:text-xl font-serif font-bold text-[var(--ink)]">
                 {selectedDate}
               </h3>
-              <p className="text-xs font-serif text-stone-400">
+              <p className="text-xs font-serif text-[var(--ink-muted)]">
                 {getHijriDate(new Date(selectedDate))}
               </p>
             </div>
 
-            {/* Next Ping Highlight if on this date */}
             {isSelectedNextPing && (
-              <div className="p-3.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2.5">
-                <Activity className="w-4 h-4 shrink-0 text-emerald-400" />
+              <div className="p-3.5 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] text-xs flex items-center gap-2.5 font-mono">
+                <Activity className="w-4 h-4 shrink-0 text-[#A63D22]" aria-hidden="true" />
                 <span>
                   <strong>Jadwal Ping Otomatis Supabase</strong> via Vercel Cron.
                 </span>
               </div>
             )}
 
-            {/* Notes List for Selected Date */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono text-stone-400 border-b border-stone-800 pb-2">
+              <div className="flex items-center justify-between text-xs font-mono font-bold text-[var(--ink-muted)] border-b-2 border-[var(--border-ink)]/40 pb-2">
                 <span>Catatan &amp; Agenda ({selectedNotes.length})</span>
                 <button
+                  type="button"
                   onClick={() => setFormModalOpen(true)}
-                  className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
+                  className="text-[var(--terra)] hover:underline flex items-center gap-1"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Tambah</span>
                 </button>
               </div>
 
               {selectedNotes.length === 0 ? (
-                <div className="text-center py-6 text-stone-500 text-xs">
+                <div className="text-center py-6 text-[var(--ink-muted)] text-xs font-mono">
                   Tidak ada catatan agenda untuk tanggal ini.
                 </div>
               ) : (
@@ -506,24 +487,26 @@ export default function AdminCalendarPage() {
                   {selectedNotes.map((note) => (
                     <div
                       key={note.id}
-                      className="p-3 rounded-xl bg-stone-950/70 border border-stone-800 flex items-start justify-between gap-2"
+                      className="p-3 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] flex items-start justify-between gap-2"
                     >
                       <div>
-                        <h4 className="text-xs font-semibold text-white">
+                        <h4 className="text-xs font-bold text-[var(--ink)]">
                           {note.title}
                         </h4>
                         {note.description && (
-                          <p className="text-[11px] text-stone-400 mt-0.5">
+                          <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">
                             {note.description}
                           </p>
                         )}
                       </div>
                       <button
+                        type="button"
                         onClick={() => handleDeleteNote(note.id, note.title)}
-                        className="text-stone-500 hover:text-red-400 p-1 cursor-pointer"
+                        className="text-[var(--alert)] hover:bg-[var(--alert-tint)] p-1"
                         title="Hapus Catatan"
+                        aria-label={`Hapus catatan ${note.title}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -531,21 +514,20 @@ export default function AdminCalendarPage() {
               )}
             </div>
 
-            {/* Ping Logs on Selected Date */}
             {selectedPings.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-stone-800">
-                <div className="text-xs font-mono text-stone-400">
+              <div className="space-y-2 pt-2 border-t-2 border-dashed border-[var(--border-ink)]/40">
+                <div className="text-xs font-mono font-bold text-[var(--ink-muted)]">
                   Aktivitas Ping pada Tanggal Ini:
                 </div>
                 {selectedPings.map((p) => (
                   <div
                     key={p.id}
-                    className="p-2.5 rounded-xl bg-stone-950 border border-stone-800/80 text-xs text-stone-300 flex items-center justify-between"
+                    className="p-2.5 bg-[var(--bg-paper)] border border-[var(--border-ink)] text-xs flex items-center justify-between font-mono"
                   >
-                    <span className="capitalize font-mono text-amber-300">
+                    <span className="capitalize font-bold text-[var(--ink)]">
                       Ping {p.type}
                     </span>
-                    <span className="text-[11px] text-emerald-400 font-mono">
+                    <span className="text-[11px] font-bold text-[var(--terra)]">
                       {p.status}
                     </span>
                   </div>
@@ -556,75 +538,87 @@ export default function AdminCalendarPage() {
         </div>
       </div>
 
-      {/* Add Note Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md rounded-2xl bg-stone-900 border border-stone-800 p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-800">
-              <h3 className="text-base font-serif font-bold text-white">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tambah Catatan Agenda"
+          className="fixed inset-0 z-50 bg-[#241A15]/75 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFormModalOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-md retro-card p-6 shadow-[8px_8px_0_var(--border-ink)] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-ink)]">
+              <h3 className="text-base font-serif font-bold text-[var(--ink)]">
                 Tambah Catatan Agenda
               </h3>
               <button
+                type="button"
                 onClick={() => setFormModalOpen(false)}
-                className="p-1 rounded text-stone-400 hover:text-white"
+                aria-label="Tutup modal catatan"
+                className="p-1.5 retro-btn-outline"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleAddNote} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1">
+                <label htmlFor="cal-date" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Tanggal Agenda
                 </label>
                 <input
+                  id="cal-date"
                   type="date"
                   required
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
+                  className="w-full px-3.5 py-2 retro-input text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1">
-                  Judul Catatan / Agenda <span className="text-red-400">*</span>
+                <label htmlFor="cal-title" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
+                  Judul Catatan / Agenda *
                 </label>
                 <input
+                  id="cal-title"
                   type="text"
                   required
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
-                  placeholder="Contoh: Kajian Akbar di Masjid Agung"
-                  className="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="Kajian Kitab atau Jadwal Meeting"
+                  className="w-full px-3.5 py-2 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1">
+                <label htmlFor="cal-desc" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Deskripsi / Keterangan Tambahan
                 </label>
                 <textarea
+                  id="cal-desc"
                   rows={3}
                   value={noteDesc}
                   onChange={(e) => setNoteDesc(e.target.value)}
                   placeholder="Detail lokasi, kitab yang dibawa, atau audiens..."
-                  className="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2 retro-input text-xs"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-stone-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t-2 border-[var(--border-ink)]/30">
                 <button
                   type="button"
                   onClick={() => setFormModalOpen(false)}
-                  className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300"
+                  className="px-3.5 py-2 retro-btn-outline text-xs font-mono font-bold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingNote}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white shadow-md"
+                  className="px-4 py-2 retro-btn-terra text-xs font-mono font-bold"
                 >
                   {savingNote ? "Menyimpan..." : "Simpan Catatan"}
                 </button>

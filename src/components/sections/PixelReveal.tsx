@@ -19,7 +19,6 @@ export default function PixelReveal({
   const jacketImgRef = useRef<HTMLImageElement | null>(null);
   const isImageLoadedRef = useRef(false);
 
-  // Mouse tracker
   const mouseRef = useRef<{ x: number; y: number; active: boolean }>({
     x: -9999,
     y: -9999,
@@ -28,7 +27,6 @@ export default function PixelReveal({
 
   const [isReady, setIsReady] = useState(false);
 
-  // Redraw canvas with jacket image
   const redrawJacket = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -42,7 +40,6 @@ export default function PixelReveal({
     ctx.restore();
   }, []);
 
-  // Initialize and load jacket image into canvas
   useEffect(() => {
     const img = new window.Image();
     img.src = jacketSrc;
@@ -62,7 +59,6 @@ export default function PixelReveal({
       const rect = container.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
 
-      // Set internal canvas resolution to match container
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
 
@@ -78,7 +74,6 @@ export default function PixelReveal({
     return () => window.removeEventListener("resize", resizeCanvas);
   }, [jacketSrc, redrawJacket]);
 
-  // Animation loop for pixel dither reveal
   useEffect(() => {
     if (!isReady) return;
 
@@ -101,35 +96,28 @@ export default function PixelReveal({
       const rect = container.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
 
-      // 1. Redraw base jacket image with slight blend
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Fast restore: redraw original jacket
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, rect.width, rect.height);
       ctx.drawImage(jacketImgRef.current, 0, 0, rect.width, rect.height);
 
-      // 2. If mouse is active, punch through with dithered halftone pixel pattern
       if (mouseRef.current.active) {
         const { x, y } = mouseRef.current;
-        const radius = 130; // Radius of flashlight reveal
-        const gridSize = 7; // Size of each dither cell
+        const radius = 130;
+        const gridSize = 7;
 
         ctx.globalCompositeOperation = "destination-out";
 
-        // Halftone / Dither circle around cursor
         for (let dy = -radius; dy <= radius; dy += gridSize) {
           for (let dx = -radius; dx <= radius; dx += gridSize) {
             const dist = Math.sqrt(dx * dx + dy * dy);
             if (dist < radius) {
               const px = x + dx;
               const py = y + dy;
-
-              // Normalized distance: 0 at center, 1 at edge
               const norm = dist / radius;
 
-              // Center is 100% transparent cutout, edge has smaller pixel dots (dither effect)
               let dotSize = gridSize;
               if (norm > 0.45) {
                 dotSize = gridSize * (1 - (norm - 0.45) / 0.55);
@@ -155,7 +143,6 @@ export default function PixelReveal({
     return () => cancelAnimationFrame(animId);
   }, [isReady]);
 
-  // Handle pointer interactions
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -170,7 +157,6 @@ export default function PixelReveal({
     mouseRef.current.active = false;
   };
 
-  // Touch handlers for mobile
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!containerRef.current || e.touches.length === 0) return;
     const touch = e.touches[0];
@@ -204,11 +190,11 @@ export default function PixelReveal({
           fill
           priority
           sizes="(max-width: 768px) 100vw, 600px"
-          className="object-contain object-bottom drop-shadow-[0_20px_35px_rgba(4,120,87,0.15)]"
+          className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(36,26,21,0.22)]"
         />
       </div>
 
-      {/* Immediate LCP Base Layer (Anime Front): Ensures 0 CLS and immediate LCP before canvas is ready */}
+      {/* Immediate LCP Base Layer (Anime Front): 0 CLS */}
       <div
         className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
           isReady ? "opacity-0" : "opacity-100"
@@ -220,7 +206,7 @@ export default function PixelReveal({
           fill
           priority
           sizes="(max-width: 768px) 100vw, 600px"
-          className="object-contain object-bottom drop-shadow-[0_20px_35px_rgba(4,120,87,0.15)]"
+          className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(36,26,21,0.22)]"
         />
       </div>
 
@@ -232,9 +218,9 @@ export default function PixelReveal({
         style={{ touchAction: "none" }}
       />
 
-      {/* Bottom Edge Fade Mask: Eliminates hard image boundary and 1px anti-aliasing artifact */}
+      {/* Bottom Edge Fade Mask */}
       <div
-        className="absolute -bottom-1 left-0 right-0 h-28 bg-gradient-to-t from-[#fafaf9] via-[#fafaf9]/80 to-transparent dark:from-stone-950 dark:via-stone-950/80 pointer-events-none z-30 translate-y-[1px]"
+        className="absolute -bottom-1 left-0 right-0 h-28 bg-gradient-to-t from-[var(--bg-paper)] via-[var(--bg-paper)]/85 to-transparent pointer-events-none z-30 translate-y-[1px]"
         aria-hidden="true"
       />
     </div>

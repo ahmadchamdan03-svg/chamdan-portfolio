@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: [
+    "@whiskeysockets/baileys",
+    "whatsapp-rust-bridge",
+    "pino",
+    "ws",
+    "libsignal",
+    "protobufjs",
+  ],
   turbopack: {
     rules: {
       "*.css": {

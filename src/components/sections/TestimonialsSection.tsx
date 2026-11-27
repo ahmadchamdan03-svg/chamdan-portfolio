@@ -13,7 +13,7 @@ interface TestimonialsSectionProps {
 }
 
 const FALLBACK_SKILLS = [
-  "Next.js 15",
+  "Next.js 16",
   "React 19",
   "TypeScript",
   "Tailwind CSS",
@@ -23,12 +23,11 @@ const FALLBACK_SKILLS = [
   "Fikih & Ushul Fikih",
   "Turats Syafi'iyyah",
   "Khadimul Ilmi",
-  "Docker & Linux",
+  "Baileys & WhatsApp Gateway",
   "AI Engineering & LLM Integration",
   "Vercel Deployment",
   "Git & CI/CD",
   "Desain Grafis & Kaligrafi Arab",
-  "Canva & CorelDRAW",
 ];
 
 export default function TestimonialsSection({
@@ -69,7 +68,6 @@ export default function TestimonialsSection({
         if (!error && data && data.length > 0) {
           setTestimonials(data);
         } else {
-          // Fallback static
           setTestimonials([
             {
               id: "1",
@@ -115,50 +113,52 @@ export default function TestimonialsSection({
   }, []);
 
   return (
-    <section id="testimonials" className="py-24 sm:py-32 bg-[#fafaf9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 relative overflow-hidden transition-colors">
-      {/* Dynamic Skills Marquee Banner */}
-      <div className="mb-20 border-y border-stone-200 dark:border-stone-800 bg-stone-100/60 dark:bg-stone-900/60 py-4 backdrop-blur-sm overflow-hidden">
+    <section
+      id="testimonials"
+      className="py-24 sm:py-28 bg-[var(--bg-band)] text-[var(--ink)] border-b-2 border-[var(--border-ink)] relative overflow-hidden"
+    >
+      {/* Archival Ticker Strip */}
+      <div className="mb-16 border-y-2 border-[var(--border-ink)] bg-[var(--bg-ticket)] py-3.5 overflow-hidden">
         <div className="flex items-center gap-8 whitespace-nowrap animate-marquee">
           {[...skillsList, ...skillsList].map((skill, i) => (
             <div
               key={i}
-              className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-wider text-stone-600 dark:text-stone-400 uppercase font-mono"
+              className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold tracking-wider text-[var(--ink)] uppercase font-mono"
             >
-              <Code2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <Code2 className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
               <span>{skill}</span>
-              <span className="text-stone-400 dark:text-stone-600 mx-3">&bull;</span>
+              <span className="text-[var(--ink-muted)] mx-3">&bull;</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section Header */}
         <Reveal>
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight">
-              {lang === "ID"
-                ? "Kata Mereka"
-                : "What They Say"}
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="inline-block mb-3 px-3 py-1 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] font-mono font-bold text-xs uppercase tracking-widest shadow-[2px_2px_0_#241A15]">
+              07 / REKOMENDASI &amp; TESTIMONI
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-[var(--ink)]">
+              {lang === "ID" ? "Kata Mereka" : "What They Say"}
             </h2>
           </div>
         </Reveal>
 
-        {/* Testimonials Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {loading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg flex flex-col justify-between"
+                className="p-8 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] flex flex-col justify-between"
               >
                 <div>
-                  <Skeleton className="w-10 h-10 rounded-full mb-6" />
+                  <Skeleton className="w-10 h-10 mb-6" />
                   <Skeleton className="w-full h-4 mb-3" />
                   <Skeleton className="w-5/6 h-4 mb-3" />
                   <Skeleton className="w-3/4 h-4 mb-6" />
                 </div>
-                <div className="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
+                <div className="flex items-center gap-3 pt-4 border-t border-[var(--border-ink)]/30">
                   <Skeleton className="w-12 h-12 rounded-full" />
                   <div className="space-y-2 flex-grow">
                     <Skeleton className="w-24 h-4" />
@@ -169,19 +169,19 @@ export default function TestimonialsSection({
             ))
           ) : (
             testimonials.map((item, index) => (
-              <Reveal key={item.id} delay={index * 0.15}>
-                <div className="h-full flex flex-col justify-between p-8 rounded-3xl bg-white/80 dark:bg-stone-900/80 border border-stone-200/80 dark:border-stone-800/80 shadow-xl shadow-stone-900/5 backdrop-blur-xl hover:-translate-y-1.5 transition-all duration-300 group">
+              <Reveal key={item.id} delay={index * 0.1}>
+                <div className="h-full flex flex-col justify-between p-7 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[5px_5px_0_var(--border-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_var(--border-ink)] transition-all duration-150 group">
                   <div>
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
-                      <Quote className="w-5 h-5 fill-current opacity-80" />
+                    <div className="w-10 h-10 bg-[#F2D68F] border-2 border-[#241A15] flex items-center justify-center text-[#241A15] mb-6">
+                      <Quote className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed italic mb-8">
+                    <p className="text-sm sm:text-base text-[var(--ink)] leading-relaxed italic mb-8">
                       &ldquo;{item.quote}&rdquo;
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3.5 pt-6 border-t border-stone-100 dark:border-stone-800/80">
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-emerald-600/30 shrink-0 bg-stone-200 dark:bg-stone-800">
+                  <div className="flex items-center gap-3.5 pt-5 border-t-2 border-dashed border-[var(--border-ink)]/50">
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[var(--border-ink)] shrink-0 bg-[var(--bg-band)]">
                       <Image
                         src={item.avatar_url || "/images/hero/jacket.png"}
                         alt={`Foto profil rekomendasi: ${item.name}, ${item.role}`}
@@ -191,13 +191,13 @@ export default function TestimonialsSection({
                       />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 truncate">
+                      <h3 className="font-serif font-bold text-sm sm:text-base text-[var(--ink)] truncate">
                         {item.name}
                       </h3>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium truncate">
+                      <p className="text-xs text-[var(--terra)] font-bold truncate">
                         {item.role}
                       </p>
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                      <p className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
                         {item.organization}
                       </p>
                     </div>

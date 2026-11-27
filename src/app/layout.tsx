@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Instrument_Serif,
-  Plus_Jakarta_Sans,
+  Playfair_Display,
+  Inter,
   JetBrains_Mono,
   Amiri,
 } from "next/font/google";
@@ -9,20 +9,21 @@ import "./globals.css";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import PWAProvider from "@/components/providers/PWAProvider";
+import { WaEngineProvider } from "@/components/providers/WaEngineProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -30,7 +31,7 @@ const instrumentSerif = Instrument_Serif({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "600", "700"],
   display: "swap",
 });
 
@@ -42,7 +43,7 @@ const amiri = Amiri({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#064e3b",
+  themeColor: "#F4EBDC",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -118,7 +119,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${amiri.variable} scroll-smooth`}
+      className={`${inter.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable} ${amiri.variable} scroll-smooth`}
     >
       <head>
         {/* Preload Hero LCP Images for ultra-fast first contentful paint */}
@@ -139,11 +140,29 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdPerson) }}
         />
       </head>
-      <body className="min-h-screen bg-[#fafaf9] dark:bg-stone-950 text-[#1c1917] dark:text-stone-100 font-sans antialiased selection:bg-[#064e3b] selection:text-[#fef08a] transition-colors">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-          <PWAProvider>
-            <SmoothScroll>{children}</SmoothScroll>
-          </PWAProvider>
+      <body className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink)] font-sans antialiased selection:bg-[#F2D68F] selection:text-[#241A15] transition-colors">
+        {/* Subtle vintage paper grain overlay */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 w-full h-full z-[60] opacity-[0.035]"
+        >
+          <filter id="retroPaperGrain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.8"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#retroPaperGrain)" />
+        </svg>
+
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <WaEngineProvider>
+            <PWAProvider>
+              <SmoothScroll>{children}</SmoothScroll>
+            </PWAProvider>
+          </WaEngineProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

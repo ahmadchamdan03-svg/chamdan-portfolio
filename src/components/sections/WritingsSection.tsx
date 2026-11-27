@@ -27,7 +27,6 @@ export default function WritingsSection({ lang = "ID" }: WritingsSectionProps) {
         if (!error && data && data.length > 0) {
           setWritings(data);
         } else {
-          // Fallback static
           setWritings([
             {
               id: "1",
@@ -71,68 +70,75 @@ export default function WritingsSection({ lang = "ID" }: WritingsSectionProps) {
   }, []);
 
   return (
-    <section id="writings" className="py-24 sm:py-32 bg-[#0c1410] text-stone-100 relative overflow-hidden">
-      {/* Decorative background glow */}
-      <div className="absolute top-1/4 -right-32 w-96 h-96 bg-emerald-900/20 rounded-full blur-[130px] pointer-events-none" />
-
+    <section
+      id="writings"
+      className="py-24 sm:py-28 bg-[var(--bg-paper)] text-[var(--ink)] border-b-2 border-[var(--border-ink)] relative overflow-hidden"
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 border-b-2 border-[var(--border-ink)] pb-6 gap-4">
             <div className="max-w-xl">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-tight">
+              <span className="inline-block mb-2 px-2.5 py-0.5 bg-[var(--bg-ticket)] border border-[var(--border-ink)] font-mono font-bold text-xs uppercase tracking-widest text-[var(--ink)]">
+                06 / RISALAH &amp; CATATAN ILMIAH
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight">
                 {lang === "ID" ? "Karya Tulis & Pemikiran" : "Publications & Essays"}
               </h2>
             </div>
+            <p className="text-sm text-[var(--ink-muted)] font-medium max-w-md">
+              {lang === "ID"
+                ? "Manuskrip risalah fikih kontemporer, bahtsul masail, dan esai arsitektur sistem."
+                : "Contemporary jurisprudence manuscripts, bahtsul masail notes, and systems essays."}
+            </p>
           </div>
         </Reveal>
 
-        {/* Writings List */}
-        <div className="space-y-4">
+        <div className="space-y-5">
           {loading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="p-6 rounded-2xl bg-stone-900/50 border border-stone-800 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-6 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-2 flex-grow">
                   <Skeleton className="w-24 h-4" />
                   <Skeleton className="w-3/4 h-6" />
                   <Skeleton className="w-5/6 h-4" />
                 </div>
-                <Skeleton className="w-32 h-10 rounded-full" />
+                <Skeleton className="w-32 h-10" />
               </div>
             ))
           ) : (
             writings.map((item, index) => {
-              const articleHref = item.slug ? `/writings/${item.slug}` : (item.link || "#");
+              const articleHref = item.slug ? `/writings/${item.slug}` : item.link || "#";
               return (
-                <Reveal key={item.id} delay={index * 0.1}>
+                <Reveal key={item.id} delay={index * 0.08}>
                   <Link
                     href={articleHref}
-                    className="group block p-6 sm:p-8 rounded-2xl bg-stone-900/60 hover:bg-stone-900/90 border border-white/10 hover:border-emerald-500/40 transition-all duration-300 shadow-lg hover:shadow-emerald-950/40 backdrop-blur-md"
+                    className="group block p-6 sm:p-8 bg-[var(--bg-card)] hover:bg-[var(--bg-band)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--border-ink)] transition-all duration-150"
                   >
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="space-y-3 flex-grow">
-                        <div className="flex items-center gap-3">
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-500/30">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="px-2.5 py-0.5 text-[11px] font-mono font-bold bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)]">
                             {item.category}
                           </span>
-                          <span className="flex items-center gap-1.5 text-xs text-stone-400">
-                            <Calendar className="w-3.5 h-3.5" />
+                          <span className="flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--ink-muted)]">
+                            <Calendar className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
                             {item.date}
                           </span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-serif font-bold text-white group-hover:text-amber-400 transition-colors">
+                        <h3 className="text-lg sm:text-xl font-serif font-bold text-[var(--ink)] group-hover:text-[var(--terra)] transition-colors">
                           {item.title}
                         </h3>
-                        <p className="text-xs sm:text-sm text-stone-400 leading-relaxed max-w-3xl">
+                        <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed max-w-3xl">
                           {item.description}
                         </p>
                       </div>
 
-                      <div className="shrink-0 flex items-center gap-2 text-xs font-semibold text-emerald-400 group-hover:text-amber-300 group-hover:translate-x-1 transition-all">
+                      <div className="shrink-0 inline-flex items-center gap-2 px-4 py-2 retro-btn-terra text-xs font-mono font-bold uppercase tracking-wider self-start md:self-center">
                         <span>{lang === "ID" ? "Baca Risalah" : "Read Treatise"}</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </div>
                     </div>
                   </Link>

@@ -61,7 +61,10 @@ export default function AdminSubscribersPage() {
     e.preventDefault();
     if (!broadcastTitle || !broadcastContent) return;
     if (subscribers.length === 0) {
-      setStatusMsg({ type: "error", text: "Belum ada pelanggan terdaftar untuk menerima siaran." });
+      setStatusMsg({
+        type: "error",
+        text: "Belum ada pelanggan terdaftar untuk menerima siaran.",
+      });
       return;
     }
 
@@ -90,7 +93,8 @@ export default function AdminSubscribersPage() {
       setBroadcastTitle("");
       setBroadcastContent("");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses siaran.";
+      const msg =
+        err instanceof Error ? err.message : "Terjadi kesalahan saat memproses siaran.";
       setStatusMsg({ type: "error", text: msg });
     } finally {
       setBroadcasting(false);
@@ -99,72 +103,72 @@ export default function AdminSubscribersPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-2.5">
-          <Users className="w-7 h-7 text-purple-400" />
+      <div className="pb-6 border-b-2 border-[var(--border-ink)]">
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] flex items-center gap-2.5">
+          <Users className="w-7 h-7 text-[var(--terra)]" aria-hidden="true" />
           <span>Pelanggan Buletin &amp; Siaran Email</span>
         </h1>
-        <p className="text-xs sm:text-sm text-stone-400 mt-1">
+        <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
           Kelola daftar email pembaca dan kirim buletin pemikiran langsung ke seluruh audiens.
         </p>
       </div>
 
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center gap-3 text-xs ${
+          className={`p-4 flex items-center gap-3 text-xs font-mono font-bold border-2 ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/80 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           {statusMsg.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           )}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Broadcast Composer Form */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-stone-900 border border-stone-800 shadow-xl">
-        <div className="flex items-center gap-2.5 mb-4">
-          <Send className="w-5 h-5 text-amber-400" />
-          <h2 className="text-lg font-serif font-bold text-white">
+      <div className="p-6 sm:p-8 retro-card">
+        <div className="flex items-center gap-2.5 mb-2">
+          <Send className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+          <h2 className="text-lg font-serif font-bold text-[var(--ink)]">
             Kirim Siaran Email (Broadcast)
           </h2>
         </div>
-        <p className="text-xs text-stone-400 mb-6">
+        <p className="text-xs text-[var(--ink-muted)] mb-6">
           Pesan ini akan dikirimkan serentak ke {subscribers.length} alamat email pelanggan terdaftar.
         </p>
 
         <form onSubmit={handleSendBroadcast} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-stone-300 mb-1">
+            <label htmlFor="sub-title" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
               Subjek / Judul Email *
             </label>
             <input
+              id="sub-title"
               type="text"
               required
-              placeholder="Contoh: Risalah Terbaru: Rekonstruksi Nalar Fikih di Era AI"
+              placeholder="Risalah Terbaru: Rekonstruksi Nalar Fikih di Era AI"
               value={broadcastTitle}
               onChange={(e) => setBroadcastTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 retro-input text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-300 mb-1">
+            <label htmlFor="sub-content" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
               Isi Pesan Email *
             </label>
             <textarea
+              id="sub-content"
               required
               rows={5}
               placeholder="Tuliskan isi pesan kabar atau ringkasan risalah di sini..."
               value={broadcastContent}
               onChange={(e) => setBroadcastContent(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500 resize-none"
+              className="w-full px-3.5 py-2.5 retro-input text-xs resize-none"
             />
           </div>
 
@@ -172,16 +176,16 @@ export default function AdminSubscribersPage() {
             <button
               type="submit"
               disabled={broadcasting || subscribers.length === 0}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-semibold text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 retro-btn-terra disabled:opacity-50 font-mono font-bold text-xs"
             >
               {broadcasting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                   <span>Mengirimkan Siaran...</span>
                 </>
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Kirim Broadcast ke {subscribers.length} Pelanggan</span>
                 </>
               )}
@@ -190,10 +194,9 @@ export default function AdminSubscribersPage() {
         </form>
       </div>
 
-      {/* Subscribers Table */}
-      <div className="rounded-3xl bg-stone-900 border border-stone-800 overflow-hidden">
-        <div className="p-6 border-b border-stone-800 flex items-center justify-between">
-          <h2 className="font-serif font-bold text-white text-base">
+      <div className="retro-card overflow-hidden">
+        <div className="p-6 border-b-2 border-[var(--border-ink)] bg-[var(--bg-band)]">
+          <h2 className="font-serif font-bold text-[var(--ink)] text-base">
             Daftar Pelanggan ({subscribers.length})
           </h2>
         </div>
@@ -201,30 +204,30 @@ export default function AdminSubscribersPage() {
         {loading ? (
           <div className="p-6 space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="w-full h-12 rounded-xl" />
+              <Skeleton key={i} className="w-full h-12" />
             ))}
           </div>
         ) : subscribers.length === 0 ? (
-          <div className="p-10 text-center text-sm text-stone-500">
+          <div className="p-10 text-center text-sm font-mono text-[var(--ink-muted)]">
             Belum ada pelanggan buletin yang terdaftar.
           </div>
         ) : (
-          <div className="divide-y divide-stone-800/80">
+          <div className="divide-y-2 divide-dashed divide-[var(--border-ink)]/40">
             {subscribers.map((s) => (
               <div
                 key={s.id}
-                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-stone-800/40 transition-colors"
+                className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[var(--bg-band)]/40 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-stone-800 flex items-center justify-center text-stone-400">
-                    <Mail className="w-4 h-4" />
+                  <div className="w-9 h-9 bg-[#F2D68F] border border-[#241A15] flex items-center justify-center text-[#241A15]">
+                    <Mail className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="font-medium text-xs sm:text-sm text-white">
+                    <div className="font-bold text-xs sm:text-sm text-[var(--ink)]">
                       {s.email}
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-stone-500 font-mono mt-0.5">
-                      <Calendar className="w-3 h-3" />
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] font-mono mt-0.5">
+                      <Calendar className="w-3 h-3" aria-hidden="true" />
                       <span>
                         Bergabung:{" "}
                         {new Date(s.created_at).toLocaleDateString("id-ID", {
@@ -238,11 +241,13 @@ export default function AdminSubscribersPage() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => handleDelete(s.id)}
-                  className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 transition-colors"
+                  className="p-2 bg-[var(--alert-tint)] hover:bg-[var(--alert)] text-[var(--alert)] hover:text-[#FFFDF8] border-2 border-[var(--alert)] transition-colors"
                   title="Hapus"
+                  aria-label={`Hapus subscriber ${s.email}`}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ))}

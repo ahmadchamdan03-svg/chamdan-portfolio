@@ -67,32 +67,30 @@ async function WritingContent({ slug }: { slug: string }) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      {/* Navigation Back */}
-      <div className="mb-12">
+      <div className="mb-10">
         <Link
           href="/#writings"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 retro-btn-outline text-xs font-mono font-bold uppercase tracking-wider"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Risalah Digital</span>
         </Link>
       </div>
 
-      {/* Article Header */}
-      <header className="mb-12 pb-8 border-b border-stone-200 dark:border-stone-800">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <header className="mb-10 p-6 sm:p-8 retro-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30">
-              <Tag className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold bg-[#F2D68F] text-[#241A15] border border-[#241A15]">
+              <Tag className="w-3.5 h-3.5" aria-hidden="true" />
               {writing.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
-              <Calendar className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--ink-muted)]">
+              <Calendar className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
               {writing.date}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ArticleInteractions
               title={writing.title}
               description={writing.description}
@@ -102,60 +100,58 @@ async function WritingContent({ slug }: { slug: string }) {
           </div>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-950 dark:text-stone-50 tracking-tight leading-tight mb-6">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight leading-tight mb-5">
           {writing.title}
         </h1>
 
-        <p className="text-base sm:text-lg text-stone-600 dark:text-stone-400 leading-relaxed italic">
+        <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed italic">
           {writing.description}
         </p>
 
-        <div className="mt-6 flex items-center justify-between text-xs text-stone-500 pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-stone-800 dark:text-stone-200">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--ink-muted)] pt-4 border-t-2 border-dashed border-[var(--border-ink)]/50">
+          <div className="flex items-center gap-2 font-mono">
+            <span className="font-bold text-[var(--ink)]">
               Oleh Ahmad Chamdan Yuwafin
             </span>
             <span>&bull;</span>
             <span>Ma&apos;had Aly Lirboyo</span>
           </div>
-          <div className="font-arabic text-sm text-emerald-700 dark:text-emerald-400" dir="rtl">
+          <div className="font-arabic text-base font-bold text-[var(--terra)]" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </div>
         </div>
       </header>
 
-      {/* Markdown Content */}
-      <div className="prose prose-stone dark:prose-invert prose-emerald max-w-none prose-headings:font-serif prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-p:leading-relaxed prose-li:leading-relaxed">
+      <div className="p-6 sm:p-10 retro-card prose prose-stone dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-bold prose-headings:text-[var(--ink)] prose-p:text-[var(--ink)] prose-a:text-[var(--terra)] prose-h1:text-2xl prose-h2:text-xl prose-p:leading-relaxed prose-li:leading-relaxed">
         <ReactMarkdown>
           {writing.content || "Konten risalah sedang disempurnakan."}
         </ReactMarkdown>
       </div>
 
-      {/* Related Writings Section */}
       {relatedWritings.length > 0 && (
-        <section className="mt-16 pt-10 border-t border-stone-200 dark:border-stone-800">
-          <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-6">
+        <section className="mt-14 pt-10 border-t-2 border-[var(--border-ink)]">
+          <h2 className="text-xl font-serif font-bold text-[var(--ink)] mb-6">
             Risalah Ilmiah Lainnya
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {relatedWritings.map((rel) => (
               <Link
                 key={rel.slug}
                 href={`/writings/${rel.slug}`}
-                className="group p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-emerald-500/50 transition-all shadow-sm flex flex-col justify-between"
+                className="group p-5 retro-card hover:bg-[var(--bg-band)] transition-colors flex flex-col justify-between"
               >
                 <div>
-                  <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="inline-block px-2 py-0.5 bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)] text-[11px] font-mono font-bold">
                     {rel.category}
                   </span>
-                  <h3 className="text-sm font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors mt-1">
+                  <h3 className="text-base font-serif font-bold text-[var(--ink)] group-hover:text-[var(--terra)] transition-colors mt-2">
                     {rel.title}
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-2">
+                  <p className="text-xs text-[var(--ink-muted)] mt-1.5 line-clamp-2">
                     {rel.description}
                   </p>
                 </div>
-                <span className="mt-4 text-[11px] font-mono text-stone-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                <span className="mt-4 text-[11px] font-mono font-bold text-[var(--terra)] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                   Baca Risalah &rarr;
                 </span>
               </Link>
@@ -164,17 +160,16 @@ async function WritingContent({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Article Footer */}
-      <footer className="mt-16 pt-8 border-t border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="mt-14 pt-8 border-t-2 border-[var(--border-ink)] flex flex-col sm:flex-row items-center justify-between gap-4">
         <Link
           href="/#writings"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-outline text-xs font-mono font-bold uppercase"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Beranda</span>
         </Link>
 
-        <div className="text-xs text-stone-500 dark:text-stone-400 font-serif">
+        <div className="text-xs text-[var(--ink-muted)] font-serif italic font-semibold">
           Wallahu a&apos;lam bish-shawab
         </div>
       </footer>
@@ -185,7 +180,7 @@ async function WritingContent({ slug }: { slug: string }) {
 export default async function WritingDetailPage({ params }: Props) {
   const { slug } = await params;
   return (
-    <article className="min-h-screen bg-[#fafaf9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 py-16 sm:py-24 px-4 sm:px-6 transition-colors">
+    <article className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink)] py-16 sm:py-24 px-4 sm:px-6 transition-colors">
       <Suspense
         fallback={
           <div className="max-w-3xl mx-auto space-y-6">

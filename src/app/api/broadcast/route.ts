@@ -49,13 +49,13 @@ export async function POST(req: Request) {
               to: [email],
               subject: title,
               html: `
-                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1c1917; line-height: 1.6;">
-                  <h2 style="color: #064e3b; font-family: serif; font-size: 24px;">${title}</h2>
-                  <div style="margin-top: 16px; font-size: 15px; color: #44403c;">
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #241A15; line-height: 1.6; background: #FBF5EA; border: 2px solid #241A15;">
+                  <h2 style="color: #A63D22; font-family: Georgia, serif; font-size: 24px;">${title}</h2>
+                  <div style="margin-top: 16px; font-size: 15px; color: #5C4A3E;">
                     ${content.replace(/\n/g, "<br/>")}
                   </div>
-                  <hr style="margin-top: 32px; border: none; border-top: 1px solid #e7e5e4;" />
-                  <p style="font-size: 12px; color: #a8a29e;">
+                  <hr style="margin-top: 32px; border: none; border-top: 1px solid #C8B9A3;" />
+                  <p style="font-size: 12px; color: #8A7666;">
                     Anda menerima email ini karena berlangganan buletin di chamdan.site.
                   </p>
                 </div>

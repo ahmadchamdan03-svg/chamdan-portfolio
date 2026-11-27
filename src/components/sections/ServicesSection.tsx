@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CheckCircle2,
   Calendar,
   ArrowRight,
   MessageSquare,
   ShieldCheck,
-  HelpCircle,
   CalendarPlus,
+  X,
 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { triggerHaptic } from "@/components/providers/PWAProvider";
@@ -23,7 +23,7 @@ interface ServicePackage {
   titleID: string;
   titleEN: string;
   badge: string;
-  badgeColor: string;
+  badgeStyle: string;
   priceRangeID: string;
   priceRangeEN: string;
   periodID: string;
@@ -36,7 +36,7 @@ interface ServicePackage {
 }
 
 export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
-  const [selectedService, setSelectedService] = useState<ServicePackage | null>(null);
+  const [selectedService] = useState<ServicePackage | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paymentItem, setPaymentItem] = useState({ name: "", price: "" });
@@ -48,13 +48,21 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
   const [consultTimeSlot, setConsultTimeSlot] = useState("Pagi (09:00 - 10:30 WIB)");
   const [consultSuccess, setConsultSuccess] = useState(false);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && bookingModalOpen) setBookingModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [bookingModalOpen]);
+
   const packages: ServicePackage[] = [
     {
       id: "taaruf-dasar",
       titleID: "Ta'aruf Dasar",
       titleEN: "Ta'aruf Foundation",
       badge: "Pengenalan & Audit Awal",
-      badgeColor: "bg-stone-800/80 text-stone-300 border-stone-700/60",
+      badgeStyle: "bg-[var(--bg-band)] text-[var(--ink)] border-[var(--border-ink)]",
       priceRangeID: "Rp 250.000",
       priceRangeEN: "$20",
       periodID: "45 Menit",
@@ -79,7 +87,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       titleID: "Tafaqquh Madya",
       titleEN: "Tafaqquh Intermediate",
       badge: "Pendalaman Alur & Otomasi",
-      badgeColor: "bg-stone-800/80 text-stone-300 border-stone-700/60",
+      badgeStyle: "bg-[var(--bg-band)] text-[var(--ink)] border-[var(--border-ink)]",
       priceRangeID: "Rp 1.000.000",
       priceRangeEN: "$70",
       periodID: "90 Menit",
@@ -91,12 +99,12 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       featuresID: [
         "Semua di Ta'aruf Dasar",
         "Analisis & desain roadmap otomasi",
-        "Desain alur integrasi (Fonnte/AI)",
+        "Desain alur integrasi (WhatsApp/AI)",
       ],
       featuresEN: [
         "Semua di Ta'aruf Dasar",
         "Analisis & desain roadmap otomasi",
-        "Desain alur integrasi (Fonnte/AI)",
+        "Desain alur integrasi (WhatsApp/AI)",
       ],
     },
     {
@@ -104,7 +112,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       titleID: "Itqan Arsitektur",
       titleEN: "Itqan Architecture",
       badge: "Desain Sistem Presisi",
-      badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+      badgeStyle: "bg-[#F2D68F] text-[#241A15] border-[#241A15]",
       highlight: true,
       priceRangeID: "Rp 2.500.000",
       priceRangeEN: "$175",
@@ -132,7 +140,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       titleID: "Tatbiq Intensif",
       titleEN: "Tatbiq Intensive",
       badge: "Implementasi & Pendampingan",
-      badgeColor: "bg-stone-800/80 text-stone-300 border-stone-700/60",
+      badgeStyle: "bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border-[var(--border-ink)]",
       priceRangeID: "Rp 5.000.000",
       priceRangeEN: "$350",
       periodID: "Kustom (Bulanan)",
@@ -159,7 +167,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       titleID: "Syamil Enterprise",
       titleEN: "Syamil Enterprise",
       badge: "Solusi Menyeluruh & Retainer",
-      badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      badgeStyle: "bg-[#F9E4DC] text-[#8F2818] border-[#8F2818]",
       priceRangeID: "Rp 10.000.000",
       priceRangeEN: "$700",
       periodID: "Kemitraan Kustom",
@@ -171,13 +179,13 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
       featuresID: [
         "Semua di Tatbiq Intensif",
         "Konsultasi intensif 1 bulan penuh",
-        "Akses prioritas 24/7",
+        "Akses prioritas penuh",
         "Maintenance & Support jangka panjang",
       ],
       featuresEN: [
         "Semua di Tatbiq Intensif",
         "Konsultasi intensif 1 bulan penuh",
-        "Akses prioritas 24/7",
+        "Full priority access",
         "Maintenance & Support jangka panjang",
       ],
     },
@@ -216,17 +224,16 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
   return (
     <section
       id="services"
-      className="relative w-full py-28 px-4 sm:px-8 bg-stone-900 text-stone-100 overflow-hidden"
+      className="relative w-full py-24 px-4 sm:px-8 bg-[var(--bg-band)] text-[var(--ink)] border-b-2 border-[var(--border-ink)] overflow-hidden"
     >
-      {/* Background Ambient Glows */}
-      <div className="absolute top-1/4 right-1/4 w-[450px] h-[450px] bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-[450px] h-[450px] bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <Reveal delay={100}>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-tight">
+            <span className="inline-block mb-3 px-3 py-1 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] font-mono font-bold text-xs uppercase tracking-widest text-[var(--terra)] shadow-[2px_2px_0_var(--border-ink)]">
+              04 / DAFTAR TARIF &amp; LAYANAN
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight">
               {lang === "ID"
                 ? "Solusi Digital Berkelanjutan untuk Lembaga & Bisnis"
                 : "Sustainable Digital Solutions for Institutions & Business"}
@@ -234,7 +241,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mt-4 text-stone-400 text-sm sm:text-base leading-relaxed">
+            <p className="mt-4 text-[var(--ink-muted)] text-sm sm:text-base font-medium leading-relaxed">
               {lang === "ID"
                 ? "Estimasi harga transparan tanpa biaya tersembunyi. Dari konsultasi arsitektur, portal web madrasah, hingga otomatisasi kehadiran berbasis WhatsApp."
                 : "Transparent pricing without hidden surprises. From architecture advisory and institutional portals to automated WhatsApp attendance platforms."}
@@ -242,63 +249,61 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
           </Reveal>
         </div>
 
-        {/* Pricing & Services Grid (1 col mobile, 2 col tablet, 3 col desktop, 5 col XL) */}
+        {/* Pricing Ledger Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-stretch">
           {packages.map((pkg, idx) => (
-            <Reveal key={pkg.id} delay={idx * 100}>
+            <Reveal key={pkg.id} delay={idx * 0.08}>
               <div
-                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 h-full ${
+                className={`relative p-6 flex flex-col justify-between transition-all duration-150 h-full bg-[var(--bg-card)] border-2 border-[var(--border-ink)] ${
                   pkg.highlight
-                    ? "bg-gradient-to-b from-stone-900 via-stone-950 to-stone-900 border-2 border-emerald-400/90 shadow-2xl shadow-emerald-500/25 ring-1 ring-emerald-400/40"
-                    : "bg-stone-950/70 backdrop-blur-xl border border-stone-800 hover:border-stone-700"
+                    ? "shadow-[6px_6px_0_var(--terra)]"
+                    : "shadow-[4px_4px_0_var(--border-ink)]"
                 }`}
               >
                 {pkg.highlight && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-emerald-500 text-stone-950 text-[11px] font-bold uppercase tracking-wider shadow-md">
-                    Paling Populer
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] text-[11px] font-mono font-bold uppercase tracking-wider shadow-[2px_2px_0_#241A15] whitespace-nowrap">
+                    Rekomendasi Utama
                   </div>
                 )}
 
                 <div>
-                  {/* Badge */}
                   <span
-                    className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-medium border ${pkg.badgeColor} mb-4`}
+                    className={`inline-block px-2.5 py-1 text-[11px] font-mono font-bold border ${pkg.badgeStyle} mb-4`}
                   >
                     {pkg.badge}
                   </span>
 
-                  {/* Title */}
-                  <h3 className="text-xl font-serif font-bold text-white mb-2 leading-snug">
+                  <h3 className="text-xl font-serif font-bold text-[var(--ink)] mb-2 leading-snug">
                     {lang === "ID" ? pkg.titleID : pkg.titleEN}
                   </h3>
 
-                  {/* Description */}
-                  <p className="text-xs text-stone-400 leading-relaxed mb-6">
+                  <p className="text-xs text-[var(--ink-muted)] leading-relaxed mb-6">
                     {lang === "ID" ? pkg.descID : pkg.descEN}
                   </p>
 
-                  {/* Price Range */}
-                  <div className="mb-6 pt-4 border-t border-stone-800/80">
-                    <div className="text-2xl font-bold font-sans text-white tracking-tight">
+                  <div className="mb-6 pt-4 border-t-2 border-dashed border-[var(--border-ink)]/50">
+                    <div className="text-2xl font-bold font-serif text-[var(--ink)] tracking-tight">
                       {lang === "ID" ? pkg.priceRangeID : pkg.priceRangeEN}
                     </div>
-                    <div className="text-xs font-mono text-stone-400 mt-0.5">
+                    <div className="text-xs font-mono font-bold text-[var(--terra)] mt-0.5">
                       {lang === "ID" ? pkg.periodID : pkg.periodEN}
                     </div>
                   </div>
 
-                  {/* Features List */}
                   <div className="space-y-2.5 mb-8">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-stone-500 block mb-2">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] block mb-2">
                       {lang === "ID" ? "Termasuk dalam paket:" : "Included features:"}
                     </span>
                     {(lang === "ID" ? pkg.featuresID : pkg.featuresEN).map(
                       (feat, fIdx) => (
                         <div
                           key={fIdx}
-                          className="flex items-start gap-2 text-xs text-stone-300"
+                          className="flex items-start gap-2 text-xs text-[var(--ink)]"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                          <CheckCircle2
+                            className="w-3.5 h-3.5 text-[var(--terra)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{feat}</span>
                         </div>
                       )
@@ -306,18 +311,16 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
                   </div>
                 </div>
 
-                {/* Booking Trigger Button */}
                 <button
+                  type="button"
                   onClick={() => handleOpenBooking(pkg)}
-                  className={`w-full py-3 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    pkg.highlight
-                      ? "bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold shadow-md shadow-emerald-500/20"
-                      : "bg-stone-800 hover:bg-stone-700 text-white"
+                  className={`w-full py-3 px-4 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 ${
+                    pkg.highlight ? "retro-btn-terra" : "retro-btn-petrol"
                   }`}
                 >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Jadwalkan Konsultasi</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Jadwalkan</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-auto" aria-hidden="true" />
                 </button>
               </div>
             </Reveal>
@@ -325,66 +328,85 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
         </div>
 
         {/* Bottom Trust Guarantee Strip */}
-        <Reveal delay={400}>
-          <div className="mt-12 p-6 rounded-2xl bg-stone-950/60 border border-stone-800/80 flex items-center justify-start gap-4 text-xs text-stone-400">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>
-              {lang === "ID"
-                ? "Garansi bug-free & pendampingan teknis gratis 30 hari pasca serah terima proyek."
-                : "30-day bug-free warranty and complimentary post-launch technical assistance."}
-            </span>
+        <Reveal delay={300}>
+          <div className="mt-12 p-5 retro-ticket flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--ink)]">
+            <div className="flex items-center gap-3 font-medium">
+              <ShieldCheck className="w-5 h-5 text-[var(--terra)] shrink-0" aria-hidden="true" />
+              <span>
+                {lang === "ID"
+                  ? "Garansi bug-free & pendampingan teknis gratis 30 hari pasca serah terima proyek."
+                  : "30-day bug-free warranty and complimentary post-launch technical assistance."}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleOpenBooking()}
+              className="px-4 py-2 retro-btn-mustard text-xs font-mono font-bold uppercase tracking-wider shrink-0"
+            >
+              Diskusi Kustom
+            </button>
           </div>
         </Reveal>
       </div>
 
       {/* Booking Appointment Modal */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-3xl bg-stone-950 border border-stone-800 p-6 sm:p-8 shadow-2xl text-stone-100">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#241A15]/75"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setBookingModalOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-lg bg-[var(--bg-card)] border-2 border-[var(--border-ink)] p-6 sm:p-8 shadow-[8px_8px_0_var(--border-ink)] text-[var(--ink)]">
             <button
+              type="button"
               onClick={() => setBookingModalOpen(false)}
-              className="absolute top-5 right-5 text-stone-400 hover:text-white p-1 rounded-full hover:bg-stone-800 transition-colors"
-              aria-label="Tutup Modal"
+              className="absolute top-4 right-4 text-[var(--ink)] p-2 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] hover:bg-[#F2D68F] transition-colors"
+              aria-label="Tutup Modal Konsultasi"
             >
-              ✕
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <div className="mb-6">
-              <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
-                Pemesanan & Konsultasi Terjadwal
+              <span className="inline-block px-2.5 py-1 text-[11px] font-mono font-bold bg-[#F2D68F] text-[#241A15] border border-[#241A15] mb-2">
+                PEMESANAN &amp; KONSULTASI
               </span>
-              <h3 className="text-xl font-serif font-bold text-white">
+              <h3 id="booking-modal-title" className="text-xl font-serif font-bold text-[var(--ink)]">
                 {selectedService
                   ? lang === "ID"
                     ? selectedService.titleID
                     : selectedService.titleEN
                   : "Jadwalkan Diskusi Teknis"}
               </h3>
-              <p className="text-xs text-stone-400 mt-1">
-                Kirimkan detail kebutuhan Anda. Saya akan menghubungi kembali via WhatsApp untuk konfirmasi waktu dan tautan Google Meet.
+              <p className="text-xs text-[var(--ink-muted)] mt-1">
+                Kirimkan detail kebutuhan Anda. Saya akan menghubungi kembali via WhatsApp untuk konfirmasi waktu.
               </p>
             </div>
 
             {consultSuccess ? (
-              <div className="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-center space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-                <h4 className="font-bold text-white text-base">WhatsApp Terbuka!</h4>
-                <p className="text-xs text-stone-300">
-                  Pesan pemesanan Anda telah disiapkan di WhatsApp. Silakan tekan kirim pada aplikasi WhatsApp Anda untuk memulai perbincangan.
+              <div className="p-6 bg-[var(--petrol-tint)] border-2 border-[var(--border-ink)] text-[var(--petrol-ink)] text-center space-y-3">
+                <CheckCircle2 className="w-10 h-10 mx-auto" aria-hidden="true" />
+                <h4 className="font-bold font-serif text-base">WhatsApp Terbuka!</h4>
+                <p className="text-xs">
+                  Pesan pemesanan Anda telah disiapkan di WhatsApp. Silakan tekan kirim untuk memulai diskusi.
                 </p>
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
                   <a
                     href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Konsultasi: ${bookingTopic}`)}&details=${encodeURIComponent(`Sesi diskusi teknis bersama Ahmad Chamdan Yuwafin (${bookingTopic})\nSlot: ${consultTimeSlot}\nCatatan: ${consultNotes || "-"}`)}&location=${encodeURIComponent("Google Meet / WhatsApp Call")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-md transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 retro-btn-terra text-xs font-mono font-bold"
                   >
-                    <CalendarPlus className="w-3.5 h-3.5" />
+                    <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Simpan ke Google Calendar</span>
                   </a>
                   <button
+                    type="button"
                     onClick={() => setBookingModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-stone-800 text-xs text-stone-200 hover:bg-stone-700 transition-colors"
+                    className="px-4 py-2 retro-btn-outline text-xs font-mono font-bold"
                   >
                     Tutup Jendela
                   </button>
@@ -393,53 +415,57 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
             ) : (
               <form onSubmit={handleSendBooking} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-mono text-stone-400 mb-1.5">
+                  <label htmlFor="consult-name" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                     Nama Lengkap / Instansi *
                   </label>
                   <input
+                    id="consult-name"
                     type="text"
                     required
                     value={consultName}
                     onChange={(e) => setConsultName(e.target.value)}
-                    placeholder="Contoh: Gus Fulan / Pesantren Al-Hikmah"
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 focus:border-emerald-500 text-xs text-stone-200 focus:outline-none"
+                    placeholder="Nama Lengkap Anda / Nama Pesantren"
+                    className="w-full px-4 py-2.5 retro-input text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-400 mb-1.5">
+                  <label htmlFor="consult-email" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                     Alamat Email Kontak *
                   </label>
                   <input
+                    id="consult-email"
                     type="email"
                     required
                     value={consultEmail}
                     onChange={(e) => setConsultEmail(e.target.value)}
                     placeholder="email@instansi.id"
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 focus:border-emerald-500 text-xs text-stone-200 focus:outline-none"
+                    className="w-full px-4 py-2.5 retro-input text-xs"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-mono text-stone-400 mb-1.5">
+                    <label htmlFor="consult-date" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                       Rencana Tanggal Sesi
                     </label>
                     <input
+                      id="consult-date"
                       type="date"
                       value={consultDate}
                       onChange={(e) => setConsultDate(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 focus:border-emerald-500 text-xs text-stone-200 focus:outline-none"
+                      className="w-full px-4 py-2.5 retro-input text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-stone-400 mb-1.5">
+                    <label htmlFor="consult-slot" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                       Pilihan Slot Waktu
                     </label>
                     <select
+                      id="consult-slot"
                       value={consultTimeSlot}
                       onChange={(e) => setConsultTimeSlot(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-stone-900 border border-stone-800 focus:border-emerald-500 text-xs text-stone-200 focus:outline-none"
+                      className="w-full px-3 py-2.5 retro-input text-xs"
                     >
                       <option value="Pagi (09:00 - 10:30 WIB)">Pagi (09:00 - 10:30 WIB)</option>
                       <option value="Siang (13:30 - 15:00 WIB)">Siang (13:30 - 15:00 WIB)</option>
@@ -449,25 +475,26 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-400 mb-1.5">
+                  <label htmlFor="consult-notes" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                     Ringkasan Kebutuhan / Permasalahan Sistem
                   </label>
                   <textarea
+                    id="consult-notes"
                     rows={3}
                     value={consultNotes}
                     onChange={(e) => setConsultNotes(e.target.value)}
-                    placeholder="Ceritakan kendala sistem manual atau fitur apa yang ingin dibuat..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-800 focus:border-emerald-500 text-xs text-stone-200 focus:outline-none resize-none"
+                    placeholder="Ceritakan kendala sistem manual atau fitur yang ingin dibuat..."
+                    className="w-full px-4 py-2.5 retro-input text-xs resize-none"
                   />
                 </div>
 
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all"
+                    className="w-full py-3 retro-btn-terra font-mono font-bold uppercase text-xs flex items-center justify-center gap-2"
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Lanjutkan ke WhatsApp untuk Konfirmasi Slot</span>
+                    <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                    <span>Lanjutkan ke WhatsApp</span>
                   </button>
                 </div>
               </form>
@@ -475,7 +502,7 @@ export default function ServicesSection({ lang = "ID" }: ServicesSectionProps) {
           </div>
         </div>
       )}
-      {/* Payment Confirmation Modal */}
+
       <PaymentModal
         isOpen={paymentModalOpen}
         onClose={() => setPaymentModalOpen(false)}

@@ -11,11 +11,12 @@ export default function AmbientAudio() {
 
   const startAmbient = () => {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
       audioCtxRef.current = ctx;
 
-      // Play soft harmonic pentatonic chimes periodically (432Hz based tuning)
       const frequencies = [216, 288, 324, 384, 432, 576];
       let step = 0;
 
@@ -31,7 +32,6 @@ export default function AmbientAudio() {
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, ctx.currentTime);
 
-        // Very soft volume: max 0.04 to remain non-intrusive
         gain.gain.setValueAtTime(0.0001, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.03, ctx.currentTime + 1.2);
         gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 4.5);
@@ -82,15 +82,19 @@ export default function AmbientAudio() {
     <button
       type="button"
       onClick={toggle}
-      className={`flex items-center justify-center w-8 h-8 rounded-full backdrop-blur-md border transition-all duration-300 shadow-md ${
+      className={`flex items-center justify-center w-9 h-9 border-2 border-[var(--border-ink)] transition-colors shadow-[2px_2px_0_var(--border-ink)] ${
         isPlaying
-          ? "bg-emerald-700 border-emerald-400 text-white animate-pulse"
-          : "bg-white/90 dark:bg-stone-900/90 border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-emerald-600"
+          ? "bg-[var(--terra)] text-[#FFFDF8]"
+          : "bg-[var(--bg-band)] text-[var(--ink)] hover:bg-[#F2D68F] hover:text-[#241A15]"
       }`}
       aria-label={isPlaying ? "Matikan Musik Latar (Ambient)" : "Nyalakan Musik Latar (Ambient)"}
       title={isPlaying ? "Matikan Musik Latar (Ambient)" : "Nyalakan Musik Latar (Ambient)"}
     >
-      {isPlaying ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-stone-400" />}
+      {isPlaying ? (
+        <Volume2 className="w-4 h-4" aria-hidden="true" />
+      ) : (
+        <VolumeX className="w-4 h-4" aria-hidden="true" />
+      )}
     </button>
   );
 }

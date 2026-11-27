@@ -55,7 +55,6 @@ export default function JadwalKajianSection({
     fetchSchedules();
   }, []);
 
-  // Compute unique categories
   const categories = [
     { id: "all", label: lang === "ID" ? "Semua Jadwal" : "All Schedules" },
     ...Array.from(new Set(schedules.map((s) => s.category).filter(Boolean))).map(
@@ -80,22 +79,21 @@ export default function JadwalKajianSection({
   return (
     <section
       id="schedule"
-      className="relative w-full py-24 px-4 sm:px-8 bg-stone-950 text-stone-100 overflow-hidden border-t border-stone-800"
+      className="relative w-full py-24 px-4 sm:px-8 bg-[var(--bg-paper)] text-[var(--ink)] overflow-hidden border-b-2 border-[var(--border-ink)]"
     >
       <div className="max-w-6xl mx-auto relative z-10">
-        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <Reveal>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-mono tracking-wider uppercase mb-3">
-              <CalendarDays className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[var(--petrol)] text-[#FFFDF8] border-2 border-[var(--border-ink)] shadow-[2px_2px_0_var(--border-ink)] text-xs font-mono font-bold tracking-wider uppercase mb-4">
+              <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
-                {lang === "ID" ? "Agenda & Jadwal Kajian" : "Teaching & Study Schedule"}
+                {lang === "ID" ? "10 / Agenda & Jadwal Kajian" : "10 / Teaching & Study Schedule"}
               </span>
             </div>
           </Reveal>
 
           <Reveal delay={100}>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[var(--ink)] tracking-tight">
               {lang === "ID"
                 ? "Jadwal Kajian Turats & Mentoring Santri"
                 : "Weekly Teaching & Mentorship Schedule"}
@@ -103,7 +101,7 @@ export default function JadwalKajianSection({
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mt-3 text-stone-400 text-xs sm:text-sm leading-relaxed">
+            <p className="mt-3 text-[var(--ink-muted)] text-xs sm:text-sm leading-relaxed">
               {lang === "ID"
                 ? "Halaqah keilmuan berkala yang diampu oleh Ahmad Chamdan Yuwafin di lingkungan Ma'had Aly Lirboyo, P3TQ, serta sesi coding Santri Developer."
                 : "Regular teaching sessions and knowledge circles hosted by Ahmad Chamdan Yuwafin across Ma'had Aly Lirboyo and developer bootcamps."}
@@ -111,17 +109,18 @@ export default function JadwalKajianSection({
           </Reveal>
         </div>
 
-        {/* Filter Tabs */}
+        {/* Index Filter Tabs */}
         {categories.length > 1 && (
           <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
             {categories.map((tab) => (
               <button
+                type="button"
                 key={tab.id}
                 onClick={() => setFilterCategory(tab.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                className={`px-4 py-2 text-xs font-mono font-bold border-2 border-[var(--border-ink)] transition-all ${
                   filterCategory === tab.id
-                    ? "bg-emerald-500 text-stone-950 font-bold shadow-md shadow-emerald-500/20"
-                    : "bg-stone-900 text-stone-400 hover:text-white hover:bg-stone-850 border border-stone-800"
+                    ? "bg-[#F2D68F] text-[#241A15] shadow-[3px_3px_0_var(--border-ink)]"
+                    : "bg-[var(--bg-card)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-band)]"
                 }`}
               >
                 {tab.label}
@@ -130,70 +129,68 @@ export default function JadwalKajianSection({
           </div>
         )}
 
-        {/* Loading State */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-16 text-stone-500">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-500 mb-3" />
+          <div className="flex flex-col items-center justify-center py-16 text-[var(--ink-muted)]">
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--terra)] mb-3" aria-hidden="true" />
             <p className="text-xs font-mono">Memuat agenda kajian dari database...</p>
           </div>
         )}
 
-        {/* Error State */}
         {error && (
-          <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs max-w-md mx-auto flex items-center gap-2.5 my-8">
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+          <div className="p-4 bg-[var(--alert-tint)] border-2 border-[var(--alert)] text-[var(--alert)] text-xs max-w-md mx-auto flex items-center gap-2.5 my-8 font-mono">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Empty State */}
         {!loading && !error && filteredJadwal.length === 0 && (
-          <div className="text-center py-16 text-stone-500">
-            <p className="text-xs font-mono">Belum ada agenda kajian yang terdaftar untuk kategori ini.</p>
+          <div className="text-center py-16 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] text-[var(--ink-muted)]">
+            <p className="text-xs font-mono">
+              Belum ada agenda kajian yang terdaftar untuk kategori ini.
+            </p>
           </div>
         )}
 
-        {/* Schedule Grid */}
         {!loading && !error && filteredJadwal.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredJadwal.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 100}>
-                <div className="p-6 rounded-3xl bg-stone-900/80 border border-stone-800 hover:border-emerald-500/40 transition-all space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 font-semibold">
-                      <CalendarDays className="w-3.5 h-3.5" />
+              <Reveal key={item.id} delay={idx * 0.08}>
+                <div className="p-6 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0_var(--border-ink)] space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-mono text-[var(--terra)] font-bold">
+                      <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{item.date}</span>
                     </div>
 
-                    <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-stone-800 text-stone-300 border border-stone-700">
+                    <span className="inline-block px-2.5 py-0.5 text-[10px] font-mono font-bold bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)]">
                       {item.category}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base sm:text-lg font-serif font-bold text-white mb-1">
+                    <h3 className="text-base sm:text-lg font-serif font-bold text-[var(--ink)] mb-1">
                       {item.title}
                     </h3>
                     {item.description && (
-                      <div className="flex items-center gap-1.5 text-xs text-amber-400/90 italic font-serif">
-                        <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-xs text-[var(--ochre)] italic font-serif font-semibold">
+                        <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{item.description}</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="space-y-1.5 pt-2 border-t border-stone-800/80 text-xs text-stone-400">
+                  <div className="space-y-1.5 pt-3 border-t-2 border-dashed border-[var(--border-ink)]/40 text-xs text-[var(--ink-muted)] font-medium">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                      <Clock className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" aria-hidden="true" />
                       <span>{item.time}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" aria-hidden="true" />
                       <span>{item.location}</span>
                     </div>
                     {item.speaker && (
                       <div className="flex items-center gap-2">
-                        <User className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                        <User className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" aria-hidden="true" />
                         <span>{item.speaker}</span>
                       </div>
                     )}
@@ -201,17 +198,18 @@ export default function JadwalKajianSection({
 
                   <div className="pt-2">
                     <button
+                      type="button"
                       onClick={() => handleCopySchedule(item)}
-                      className="w-full py-2 px-3 rounded-xl bg-stone-800/80 hover:bg-stone-800 text-stone-300 hover:text-white text-xs font-mono flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-2.5 px-3 retro-btn-outline text-xs font-mono font-bold flex items-center justify-center gap-1.5"
                     >
                       {copiedId === item.id ? (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-emerald-400">Jadwal Tersalin!</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
+                          <span className="text-[var(--terra)]">Jadwal Tersalin!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Salin Detail Jadwal</span>
                         </>
                       )}

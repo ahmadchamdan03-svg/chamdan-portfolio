@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Share2,
   Layers,
-  Sparkles,
+  BookOpen,
 } from "lucide-react";
 import { Suspense } from "react";
 import Skeleton from "@/components/ui/Skeleton";
@@ -70,49 +70,46 @@ async function ProjectContent({ id }: { id: string }) {
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Back Link */}
-      <div className="mb-10">
+      <div className="mb-8">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 retro-btn-outline text-xs font-mono font-bold uppercase tracking-wider"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Portofolio Proyek</span>
         </Link>
       </div>
 
-      {/* Case Study Header */}
-      <header className="mb-10">
+      <header className="mb-10 pb-8 border-b-2 border-[var(--border-ink)]">
         <div className="flex flex-wrap items-center gap-2.5 mb-4">
           {project.domain && (
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30">
+            <span className="px-3 py-1 text-xs font-mono font-bold bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15]">
               {project.domain}
             </span>
           )}
           {project.platform && (
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+            <span className="px-3 py-1 text-xs font-mono font-bold bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)]">
               {project.platform}
             </span>
           )}
           {project.role && (
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+            <span className="px-3 py-1 text-xs font-mono font-bold bg-[var(--bg-card)] text-[var(--terra)] border border-[var(--border-ink)]">
               Peran: {project.role}
             </span>
           )}
         </div>
 
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-950 dark:text-stone-50 tracking-tight mb-6">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight mb-5">
           {project.title}
         </h1>
 
-        <p className="text-base sm:text-lg text-stone-600 dark:text-stone-400 leading-relaxed max-w-3xl">
+        <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-3xl">
           {project.description}
         </p>
       </header>
 
-      {/* Project Hero Showcase Image */}
       {project.image_url && (
-        <div className="relative w-full aspect-video sm:aspect-[21/9] rounded-3xl overflow-hidden mb-12 border border-stone-200 dark:border-stone-800 shadow-2xl bg-stone-900 group">
+        <div className="relative w-full aspect-video sm:aspect-[21/9] overflow-hidden mb-12 border-2 border-[var(--border-ink)] shadow-[6px_6px_0_var(--border-ink)] bg-[var(--bg-band)] group">
           <Image
             src={project.image_url}
             alt={`Tangkapan layar resolusi tinggi dan antarmuka sistem: ${project.title}`}
@@ -124,16 +121,14 @@ async function ProjectContent({ id }: { id: string }) {
         </div>
       )}
 
-      {/* Deep Dive Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-        {/* Main Case Study Narrative */}
         <div className="md:col-span-2 space-y-8">
-          <section className="p-8 rounded-3xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 shadow-lg">
-            <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
-              <span>Latar Belakang & Tantangan</span>
+          <section className="p-7 sm:p-8 retro-card">
+            <h2 className="text-xl font-serif font-bold text-[var(--ink)] mb-4 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+              <span>Latar Belakang &amp; Tantangan</span>
             </h2>
-            <div className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed space-y-4">
+            <div className="text-sm sm:text-base text-[var(--ink)] leading-relaxed space-y-4">
               <p>
                 {project.long_description ||
                   `${project.title} dikembangkan guna menjawab kebutuhan operasional berskala besar di lingkungan pesantren dan majelis ilmiah, dengan mengutamakan performa tanpa jeda dan keandalan data.`}
@@ -141,20 +136,19 @@ async function ProjectContent({ id }: { id: string }) {
             </div>
           </section>
 
-          {/* Key Features List */}
           {project.features && project.features.length > 0 && (
-            <section className="p-8 rounded-3xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 shadow-lg">
-              <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-6 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-emerald-600" />
-                <span>Fitur Utama & Arsitektur</span>
+            <section className="p-7 sm:p-8 retro-card">
+              <h2 className="text-xl font-serif font-bold text-[var(--ink)] mb-6 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-[var(--petrol)]" aria-hidden="true" />
+                <span>Fitur Utama &amp; Arsitektur</span>
               </h2>
               <ul className="space-y-3.5">
                 {project.features.map((feat: string, idx: number) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-3 text-sm sm:text-base text-stone-700 dark:text-stone-300"
+                    className="flex items-start gap-3 text-sm sm:text-base text-[var(--ink)]"
                   >
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--terra)] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -163,17 +157,16 @@ async function ProjectContent({ id }: { id: string }) {
           )}
         </div>
 
-        {/* Right Sidebar */}
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 shadow-md">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4">
+          <div className="p-6 retro-card">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-4">
               Tech Stack
             </h3>
             <div className="flex flex-wrap gap-2">
               {project.tech_stack.map((tech: string, i: number) => (
                 <span
                   key={i}
-                  className="px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700"
+                  className="px-3 py-1 text-xs font-mono font-bold bg-[var(--bg-band)] text-[var(--ink)] border border-[var(--border-ink)]"
                 >
                   {tech}
                 </span>
@@ -182,18 +175,18 @@ async function ProjectContent({ id }: { id: string }) {
           </div>
 
           {project.impact && project.impact.length > 0 && (
-            <div className="p-6 rounded-3xl bg-emerald-950 text-white border border-emerald-500/30 shadow-xl">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-4 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-amber-400" />
+            <div className="p-6 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] shadow-[4px_4px_0_#241A15]">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#241A15] mb-4 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#8F2818]" aria-hidden="true" />
                 <span>Dampak Nyata</span>
               </h3>
               <ul className="space-y-3">
                 {project.impact.map((imp: string, i: number) => (
                   <li
                     key={i}
-                    className="text-xs sm:text-sm text-stone-200 leading-relaxed flex items-start gap-2"
+                    className="text-xs sm:text-sm text-[#241A15] font-medium leading-relaxed flex items-start gap-2"
                   >
-                    <span className="text-amber-400 font-bold">&bull;</span>
+                    <span className="text-[#8F2818] font-bold">&bull;</span>
                     <span>{imp}</span>
                   </li>
                 ))}
@@ -201,17 +194,17 @@ async function ProjectContent({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 shadow-md">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4 flex items-center gap-2">
-              <Share2 className="w-4 h-4" />
+          <div className="p-6 retro-card">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-4 flex items-center gap-2">
+              <Share2 className="w-4 h-4" aria-hidden="true" />
               <span>Bagikan Studi Kasus</span>
             </h3>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <a
                 href={waShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 retro-btn-terra text-xs font-mono font-bold uppercase"
               >
                 Bagikan ke WhatsApp
               </a>
@@ -219,7 +212,7 @@ async function ProjectContent({ id }: { id: string }) {
                 href={liShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0077b5] hover:bg-[#006097] text-white text-xs font-semibold transition-colors"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 retro-btn-petrol text-xs font-mono font-bold uppercase"
               >
                 Bagikan ke LinkedIn
               </a>
@@ -228,16 +221,15 @@ async function ProjectContent({ id }: { id: string }) {
         </div>
       </div>
 
-      {/* Footer Navigation */}
-      <div className="pt-8 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between">
+      <div className="pt-8 border-t-2 border-[var(--border-ink)] flex items-center justify-between">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-outline text-xs font-mono font-bold uppercase"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Beranda</span>
         </Link>
-        <div className="text-xs text-stone-400">
+        <div className="text-xs font-mono text-[var(--ink-muted)]">
           Ahmad Chamdan Yuwafin &copy; 2026
         </div>
       </div>
@@ -248,13 +240,13 @@ async function ProjectContent({ id }: { id: string }) {
 export default async function ProjectDetailPage({ params }: Props) {
   const { id } = await params;
   return (
-    <div className="min-h-screen bg-[#fafaf9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 py-16 sm:py-24 px-4 sm:px-6 transition-colors">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink)] py-16 sm:py-24 px-4 sm:px-6 transition-colors">
       <Suspense
         fallback={
           <div className="max-w-4xl mx-auto space-y-6">
             <Skeleton className="w-32 h-6" />
             <Skeleton className="w-3/4 h-12" />
-            <Skeleton className="w-full aspect-[21/9] rounded-3xl" />
+            <Skeleton className="w-full aspect-[21/9]" />
           </div>
         }
       >

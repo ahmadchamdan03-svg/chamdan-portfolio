@@ -12,8 +12,11 @@ export default function CursorTrail() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    // Only run on non-touch devices with fine pointers
-    if (typeof window === "undefined" || window.matchMedia("(pointer: coarse)").matches) {
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -33,8 +36,8 @@ export default function CursorTrail() {
     window.addEventListener("resize", handleResize);
 
     const trail: Point[] = [];
-    const maxTrail = 35; // Long tail points
-    let mouse = { x: -100, y: -100 };
+    const maxTrail = 24;
+    const mouse = { x: -100, y: -100 };
     let hasMoved = false;
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -53,12 +56,10 @@ export default function CursorTrail() {
       ctx.clearRect(0, 0, width, height);
 
       if (hasMoved && trail.length > 1) {
-        // Age points gradually
         for (let i = 0; i < trail.length; i++) {
           trail[i].age += 1;
         }
 
-        // Draw glowing comet trail segments
         ctx.save();
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -66,32 +67,27 @@ export default function CursorTrail() {
         for (let i = 0; i < trail.length - 1; i++) {
           const p1 = trail[i];
           const p2 = trail[i + 1];
-          const ratio = i / (trail.length - 1); // 0 at head, 1 at tail
+          const ratio = i / (trail.length - 1);
 
-          // Interpolate between Purple (#8B5CF6 -> rgb(139, 92, 246)) and Blue (#3B82F6 -> rgb(59, 130, 246))
-          const r = Math.round(139 + (59 - 139) * ratio);
-          const g = Math.round(92 + (130 - 92) * ratio);
-          const b = Math.round(246 + (246 - 246) * ratio);
-          const alpha = Math.max(0, (1 - ratio) * 0.75);
+          // Fountain-pen ink trail from Terracotta (#A63D22) to Sepia (#241A15)
+          const r = Math.round(166 + (36 - 166) * ratio);
+          const g = Math.round(61 + (26 - 61) * ratio);
+          const b = Math.round(34 + (21 - 34) * ratio);
+          const alpha = Math.max(0, (1 - ratio) * 0.45);
 
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
-          ctx.lineWidth = Math.max(1.5, (1 - ratio) * 8);
+          ctx.lineWidth = Math.max(1, (1 - ratio) * 4);
           ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = "rgba(139, 92, 246, 0.6)";
           ctx.stroke();
         }
 
-        // Head glowing particle
         if (trail.length > 0) {
           const head = trail[0];
           ctx.beginPath();
-          ctx.arc(head.x, head.y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(196, 181, 253, 0.95)";
-          ctx.shadowBlur = 18;
-          ctx.shadowColor = "#8B5CF6";
+          ctx.arc(head.x, head.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(166, 61, 34, 0.75)";
           ctx.fill();
         }
 
@@ -112,7 +108,8 @@ export default function CursorTrail() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-[99] transition-opacity duration-300"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[99]"
     />
   );
 }

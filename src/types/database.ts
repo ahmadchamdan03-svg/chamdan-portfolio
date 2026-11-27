@@ -138,3 +138,41 @@ export interface PingHistory {
   status: string;
   created_at: string;
 }
+
+export type WaDeviceStatus = "connected" | "disconnected" | "scanning";
+export type WaOutboxStatus = "pending" | "sent" | "failed";
+
+export interface WaDevice {
+  id: string;
+  user_id?: string | null;
+  device_name: string;
+  phone_number?: string | null;
+  status: WaDeviceStatus;
+  api_key: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WaSession {
+  id: string;
+  creds: Record<string, unknown>;
+  keys: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface WaOutbox {
+  id: string;
+  device_id: string;
+  recipient: string;
+  message: string;
+  status: WaOutboxStatus;
+  error_log?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WaLock {
+  device_id: string;
+  locked_by: string;
+  expires_at: string;
+}

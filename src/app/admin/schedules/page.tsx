@@ -39,7 +39,6 @@ export default function AdminSchedulesPage() {
     text: string;
   } | null>(null);
 
-  // Form State
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Turats");
@@ -137,22 +136,13 @@ export default function AdminSchedulesPage() {
 
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from("schedules")
-          .update(payload)
-          .eq("id", editingId);
+        const { error } = await supabase.from("schedules").update(payload).eq("id", editingId);
         if (error) throw error;
-        setStatusMsg({
-          type: "success",
-          text: "Jadwal kajian berhasil diperbarui.",
-        });
+        setStatusMsg({ type: "success", text: "Jadwal kajian berhasil diperbarui." });
       } else {
         const { error } = await supabase.from("schedules").insert([payload]);
         if (error) throw error;
-        setStatusMsg({
-          type: "success",
-          text: "Jadwal kajian baru berhasil ditambahkan.",
-        });
+        setStatusMsg({ type: "success", text: "Jadwal kajian baru berhasil ditambahkan." });
       }
 
       resetForm();
@@ -175,139 +165,131 @@ export default function AdminSchedulesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-[var(--border-ink)]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 font-mono mb-1">
-            <Calendar className="w-4 h-4" />
-            <span>Agenda & Halaqah</span>
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--terra)] font-mono mb-1">
+            <Calendar className="w-4 h-4" aria-hidden="true" />
+            <span>Agenda &amp; Halaqah</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] tracking-tight">
             Jadwal Kajian
           </h1>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
             Atur agenda kajian kitab turats, halaqah santri, dan sesi mentoring developer.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             resetForm();
             setFormOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-md cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 retro-btn-terra text-xs sm:text-sm font-mono font-bold self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Tambah Jadwal</span>
         </button>
       </div>
 
-      {/* Status Alert */}
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center justify-between text-xs sm:text-sm ${
+          className={`p-4 flex items-center justify-between text-xs sm:text-sm font-mono font-bold border-2 ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/70 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/70 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {statusMsg.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
             <span>{statusMsg.text}</span>
           </div>
-          <button
-            onClick={() => setStatusMsg(null)}
-            className="text-stone-400 hover:text-stone-200"
-          >
-            <X className="w-4 h-4" />
+          <button type="button" onClick={() => setStatusMsg(null)} aria-label="Tutup pesan status">
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Search & Filter Bar */}
-      <div className="flex items-center gap-3 bg-stone-900/60 border border-stone-800 rounded-xl px-3.5 py-2">
-        <Search className="w-4 h-4 text-stone-400" />
+      <div className="flex items-center gap-3 retro-input px-3.5 py-2.5">
+        <Search className="w-4 h-4 text-[var(--ink-muted)]" aria-hidden="true" />
         <input
           type="text"
+          aria-label="Cari jadwal kajian"
           placeholder="Cari judul kajian, kategori, waktu, atau lokasi..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="bg-transparent text-xs sm:text-sm text-white placeholder-stone-500 focus:outline-none w-full"
+          className="bg-transparent text-xs sm:text-sm text-[var(--ink)] placeholder-[var(--ink-muted)] focus:outline-none w-full"
         />
       </div>
 
-      {/* Main Content Table */}
-      <div className="rounded-2xl border border-stone-800 bg-stone-900/40 backdrop-blur-md overflow-hidden">
+      <div className="retro-card overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-16 w-full bg-stone-800/60 rounded-xl" />
+              <Skeleton key={i} className="h-16 w-full" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-stone-400 space-y-2">
-            <Calendar className="w-10 h-10 mx-auto text-stone-600 mb-2" />
-            <p className="text-sm font-medium text-stone-300">
+          <div className="p-12 text-center text-[var(--ink-muted)] space-y-2">
+            <Calendar className="w-10 h-10 mx-auto text-[var(--ink-muted)] mb-2" aria-hidden="true" />
+            <p className="text-sm font-bold text-[var(--ink)]">
               Tidak ada jadwal kajian ditemukan.
             </p>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs font-mono">
               Klik &quot;Tambah Jadwal&quot; untuk menambahkan agenda pertama Anda.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm text-stone-300">
-              <thead className="bg-stone-900/80 text-stone-400 font-mono uppercase text-[11px] tracking-wider border-b border-stone-800">
+            <table className="w-full text-left text-xs sm:text-sm text-[var(--ink)]">
+              <thead className="bg-[var(--bg-band)] font-mono font-bold uppercase text-[11px] tracking-wider border-b-2 border-[var(--border-ink)]">
                 <tr>
-                  <th className="py-3.5 px-4 sm:px-6">Kajian & Kitab</th>
+                  <th className="py-3.5 px-4 sm:px-6">Kajian &amp; Kitab</th>
                   <th className="py-3.5 px-4">Kategori</th>
-                  <th className="py-3.5 px-4">Hari & Waktu</th>
-                  <th className="py-3.5 px-4">Lokasi & Pengampu</th>
+                  <th className="py-3.5 px-4">Hari &amp; Waktu</th>
+                  <th className="py-3.5 px-4">Lokasi &amp; Pengampu</th>
                   <th className="py-3.5 px-4 sm:px-6 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800/60">
+              <tbody className="divide-y divide-[var(--border-ink)]/30">
                 {filtered.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="hover:bg-stone-800/40 transition-colors"
-                  >
-                    <td className="py-4 px-4 sm:px-6 font-medium text-white max-w-xs">
-                      <div className="font-serif font-bold text-sm sm:text-base text-stone-100">
+                  <tr key={item.id} className="hover:bg-[var(--bg-band)]/40 transition-colors">
+                    <td className="py-4 px-4 sm:px-6 font-medium max-w-xs">
+                      <div className="font-serif font-bold text-sm sm:text-base text-[var(--ink)]">
                         {item.title}
                       </div>
                       {item.description && (
-                        <div className="text-[11px] text-stone-400 line-clamp-1 mt-0.5">
+                        <div className="text-[11px] text-[var(--ink-muted)] line-clamp-1 mt-0.5">
                           {item.description}
                         </div>
                       )}
                     </td>
                     <td className="py-4 px-4 whitespace-nowrap">
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-950/80 border border-emerald-500/30 text-emerald-300">
+                      <span className="px-2.5 py-1 text-[11px] font-mono font-bold bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)]">
                         {item.category}
                       </span>
                     </td>
-                    <td className="py-4 px-4 whitespace-nowrap text-stone-300">
-                      <div className="font-medium text-amber-300 text-xs">
+                    <td className="py-4 px-4 whitespace-nowrap">
+                      <div className="font-mono font-bold text-[var(--terra)] text-xs">
                         {item.date}
                       </div>
-                      <div className="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5">
-                        <Clock className="w-3 h-3 text-stone-500" />
+                      <div className="text-[11px] text-[var(--ink-muted)] flex items-center gap-1 mt-0.5">
+                        <Clock className="w-3 h-3" aria-hidden="true" />
                         <span>{item.time}</span>
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-xs text-stone-300">
-                      <div className="flex items-center gap-1 text-stone-300 line-clamp-1">
-                        <MapPin className="w-3 h-3 text-stone-500 shrink-0" />
+                    <td className="py-4 px-4 text-xs text-[var(--ink)]">
+                      <div className="flex items-center gap-1 line-clamp-1">
+                        <MapPin className="w-3 h-3 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                         <span>{item.location}</span>
                       </div>
                       {item.speaker && (
-                        <div className="flex items-center gap-1 text-[11px] text-stone-400 mt-0.5">
-                          <User className="w-3 h-3 text-stone-500 shrink-0" />
+                        <div className="flex items-center gap-1 text-[11px] text-[var(--ink-muted)] mt-0.5">
+                          <User className="w-3 h-3 shrink-0" aria-hidden="true" />
                           <span>{item.speaker}</span>
                         </div>
                       )}
@@ -315,20 +297,22 @@ export default function AdminSchedulesPage() {
                     <td className="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
+                          type="button"
                           onClick={() => handleEdit(item)}
-                          className="p-2 rounded-lg bg-stone-800/80 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors cursor-pointer"
+                          className="p-2 retro-btn-outline"
                           title="Edit"
                           aria-label={`Edit ${item.title}`}
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(item.id, item.title)}
-                          className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 transition-colors cursor-pointer"
+                          className="p-2 bg-[var(--alert-tint)] hover:bg-[var(--alert)] text-[var(--alert)] hover:text-[#FFFDF8] border-2 border-[var(--alert)] transition-colors"
                           title="Hapus"
                           aria-label={`Hapus ${item.title}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -340,46 +324,57 @@ export default function AdminSchedulesPage() {
         )}
       </div>
 
-      {/* Modal Form: Tambah / Edit */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl bg-stone-900 border border-stone-800 p-6 sm:p-8 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-stone-800">
-              <h2 className="text-lg sm:text-xl font-serif font-bold text-white">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Modal Jadwal Kajian"
+          className="fixed inset-0 z-50 bg-[#241A15]/75 flex items-center justify-center p-4 overflow-y-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) resetForm();
+          }}
+        >
+          <div className="relative w-full max-w-lg retro-card p-6 sm:p-8 shadow-[8px_8px_0_var(--border-ink)] space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b-2 border-[var(--border-ink)]">
+              <h2 className="text-lg sm:text-xl font-serif font-bold text-[var(--ink)]">
                 {editingId ? "Edit Jadwal Kajian" : "Tambah Jadwal Kajian"}
               </h2>
               <button
+                type="button"
                 onClick={resetForm}
-                className="p-1 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
+                aria-label="Tutup modal jadwal"
+                className="p-1.5 retro-btn-outline"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1.5">
-                  Judul Kajian <span className="text-red-400">*</span>
+                <label htmlFor="sch-title" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
+                  Judul Kajian *
                 </label>
                 <input
+                  id="sch-title"
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Contoh: Kajian Kitab Al-Asybah wan Nadza'ir"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="Kajian Kitab Al-Asybah wan Nadza'ir"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-300 mb-1.5">
-                    Kategori <span className="text-red-400">*</span>
+                  <label htmlFor="sch-cat" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
+                    Kategori *
                   </label>
                   <select
+                    id="sch-cat"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.value} value={cat.value}>
@@ -390,92 +385,97 @@ export default function AdminSchedulesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-300 mb-1.5">
-                    Hari / Tanggal <span className="text-red-400">*</span>
+                  <label htmlFor="sch-date" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
+                    Hari / Tanggal *
                   </label>
                   <input
+                    id="sch-date"
                     type="text"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    placeholder="Contoh: Setiap Sabtu Malam Ahad"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                    placeholder="Setiap Sabtu Malam Ahad"
+                    className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-300 mb-1.5">
-                    Waktu / Jam <span className="text-red-400">*</span>
+                  <label htmlFor="sch-time" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
+                    Waktu / Jam *
                   </label>
                   <input
+                    id="sch-time"
                     type="text"
                     required
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    placeholder="Contoh: 19:45 - 21:30 WIB"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                    placeholder="19:45 - 21:30 WIB"
+                    className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-300 mb-1.5">
+                  <label htmlFor="sch-speaker" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                     Pengampu / Narasumber
                   </label>
                   <input
+                    id="sch-speaker"
                     type="text"
                     value={speaker}
                     onChange={(e) => setSpeaker(e.target.value)}
-                    placeholder="Contoh: Ahmad Chamdan Yuwafin"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                    placeholder="Ahmad Chamdan Yuwafin"
+                    className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1.5">
-                  Lokasi / Majelis <span className="text-red-400">*</span>
+                <label htmlFor="sch-loc" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
+                  Lokasi / Majelis *
                 </label>
                 <input
+                  id="sch-loc"
                   type="text"
                   required
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Contoh: Gedung Ma'had Aly Lirboyo, Lt. 2"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="Gedung Ma'had Aly Lirboyo, Lt. 2"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-300 mb-1.5">
+                <label htmlFor="sch-desc" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1.5">
                   Deskripsi / Kitab Rujukan (Opsional)
                 </label>
                 <textarea
+                  id="sch-desc"
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Contoh: Membahas kaidah-kaidah fikih dalam penentuan fatwa kontemporer."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500"
+                  placeholder="Membahas kaidah fikih kontemporer."
+                  className="w-full px-3.5 py-2.5 retro-input text-xs sm:text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t-2 border-[var(--border-ink)]/30">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-300 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 retro-btn-outline text-xs font-mono font-bold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-terra text-xs font-mono font-bold disabled:opacity-50"
                 >
                   {saving ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                       <span>Menyimpan...</span>
                     </>
                   ) : (

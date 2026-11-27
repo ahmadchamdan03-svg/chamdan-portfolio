@@ -24,7 +24,6 @@ export default function AdminTestimonialsPage() {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // Form
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
@@ -116,10 +115,7 @@ export default function AdminTestimonialsPage() {
 
     try {
       if (editingId) {
-        const { error } = await supabase
-          .from("testimonials")
-          .update(payload)
-          .eq("id", editingId);
+        const { error } = await supabase.from("testimonials").update(payload).eq("id", editingId);
         if (error) throw error;
         setStatusMsg({ type: "success", text: "Testimoni berhasil diperbarui." });
       } else {
@@ -152,135 +148,141 @@ export default function AdminTestimonialsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-[var(--border-ink)]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-2.5">
-            <MessageSquareQuote className="w-7 h-7 text-emerald-400" />
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--ink)] flex items-center gap-2.5">
+            <MessageSquareQuote className="w-7 h-7 text-[var(--terra)]" aria-hidden="true" />
             <span>Manajemen Testimoni &amp; Apresiasi</span>
           </h1>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
             Kelola kutipan apresiasi dan rekomendasi dari para guru, pengasuh, dan kolega.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             resetForm();
             setFormOpen(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-terra font-mono font-bold text-xs"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Tambah Testimoni</span>
         </button>
       </div>
 
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl flex items-center gap-3 text-xs ${
+          className={`p-4 flex items-center gap-3 text-xs font-mono font-bold border-2 ${
             statusMsg.type === "success"
-              ? "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/80 border border-red-500/40 text-red-300"
+              ? "bg-[var(--petrol-tint)] border-[var(--border-ink)] text-[var(--petrol-ink)]"
+              : "bg-[var(--alert-tint)] border-[var(--alert)] text-[var(--alert)]"
           }`}
         >
           {statusMsg.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           )}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Form Drawer */}
       {formOpen && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-stone-900 border border-stone-800 shadow-2xl">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-stone-800">
-            <h2 className="text-lg font-serif font-bold text-white">
+        <div className="p-6 sm:p-8 retro-card shadow-[6px_6px_0_var(--border-ink)]">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[var(--border-ink)]">
+            <h2 className="text-lg font-serif font-bold text-[var(--ink)]">
               {editingId ? "Sunting Testimoni" : "Tambah Testimoni Baru"}
             </h2>
             <button
+              type="button"
               onClick={resetForm}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800"
+              aria-label="Tutup form testimoni"
+              className="p-1.5 retro-btn-outline"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
           <form onSubmit={handleSave} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="testi-name" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Nama Tokoh / Guru *
                 </label>
                 <input
+                  id="testi-name"
                   type="text"
                   required
-                  placeholder="KH. Abdul Qodir"
+                  placeholder="Nama Tokoh / Kolega"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="testi-role" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Peran / Jabatan *
                 </label>
                 <input
+                  id="testi-role"
                   type="text"
                   required
-                  placeholder="Dewan Pengasuh & Pimpinan Majelis"
+                  placeholder="Dewan Pengasuh / Lead Architect"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-300 mb-1">
+                <label htmlFor="testi-org" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                   Institusi / Organisasi *
                 </label>
                 <input
+                  id="testi-org"
                   type="text"
                   required
                   placeholder="Pondok Pesantren Lirboyo"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 retro-input text-xs"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="testi-quote" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 Isi Kutipan / Apresiasi *
               </label>
               <textarea
+                id="testi-quote"
                 required
                 rows={3}
                 placeholder="Tuliskan testimoni asli..."
                 value={quote}
                 onChange={(e) => setQuote(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500 resize-none"
+                className="w-full px-3.5 py-2.5 retro-input text-xs resize-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-300 mb-1">
+              <label htmlFor="testi-avatar" className="block text-xs font-mono font-bold text-[var(--ink)] mb-1">
                 Foto Avatar
               </label>
               <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
                 <input
+                  id="testi-avatar"
                   type="text"
                   placeholder="URL Avatar..."
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
-                  className="flex-grow px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-emerald-500"
+                  className="flex-grow px-3.5 py-2.5 retro-input text-xs"
                 />
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs text-stone-200 cursor-pointer border border-stone-700 shrink-0">
-                  <Upload className="w-3.5 h-3.5" />
+                <label className="inline-flex items-center gap-2 px-4 py-2.5 retro-btn-outline text-xs font-mono font-bold shrink-0">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{uploading ? "Mengunggah..." : "Unggah Avatar"}</span>
                   <input
                     type="file"
@@ -293,20 +295,20 @@ export default function AdminTestimonialsPage() {
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-end gap-3 border-t border-stone-800">
+            <div className="pt-4 flex items-center justify-end gap-3 border-t-2 border-[var(--border-ink)]/30">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2 rounded-xl text-xs text-stone-400 hover:text-white"
+                className="px-4 py-2 retro-btn-outline text-xs font-mono font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 retro-btn-terra font-mono font-bold text-xs disabled:opacity-50"
               >
-                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                 <span>{editingId ? "Perbarui Testimoni" : "Simpan Testimoni"}</span>
               </button>
             </div>
@@ -314,10 +316,9 @@ export default function AdminTestimonialsPage() {
         </div>
       )}
 
-      {/* Testimonials List */}
-      <div className="rounded-3xl bg-stone-900 border border-stone-800 overflow-hidden">
-        <div className="p-6 border-b border-stone-800">
-          <h2 className="font-serif font-bold text-white text-base">
+      <div className="retro-card overflow-hidden">
+        <div className="p-6 border-b-2 border-[var(--border-ink)] bg-[var(--bg-band)]">
+          <h2 className="font-serif font-bold text-[var(--ink)] text-base">
             Daftar Testimoni ({testimonials.length})
           </h2>
         </div>
@@ -325,22 +326,22 @@ export default function AdminTestimonialsPage() {
         {loading ? (
           <div className="p-6 space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="w-full h-16 rounded-xl" />
+              <Skeleton key={i} className="w-full h-16" />
             ))}
           </div>
         ) : testimonials.length === 0 ? (
-          <div className="p-10 text-center text-sm text-stone-500">
+          <div className="p-10 text-center text-sm font-mono text-[var(--ink-muted)]">
             Belum ada data testimoni.
           </div>
         ) : (
-          <div className="divide-y divide-stone-800/80">
+          <div className="divide-y-2 divide-dashed divide-[var(--border-ink)]/40">
             {testimonials.map((t) => (
               <div
                 key={t.id}
-                className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-stone-800/40 transition-colors"
+                className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-[var(--bg-band)]/50 transition-colors"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-stone-800 border border-stone-700">
+                  <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-[var(--bg-band)] border-2 border-[var(--border-ink)]">
                     <Image
                       src={t.avatar_url || "/images/hero/jacket.png"}
                       alt={`Foto profil: ${t.name}`}
@@ -351,13 +352,13 @@ export default function AdminTestimonialsPage() {
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="font-serif font-bold text-sm text-white truncate">
+                    <h3 className="font-serif font-bold text-sm text-[var(--ink)] truncate">
                       {t.name}
                     </h3>
-                    <p className="text-xs text-emerald-400 font-medium">
+                    <p className="text-xs text-[var(--terra)] font-bold">
                       {t.role} &bull; {t.organization}
                     </p>
-                    <p className="text-xs text-stone-400 italic line-clamp-2 mt-1">
+                    <p className="text-xs text-[var(--ink-muted)] italic line-clamp-2 mt-1">
                       &ldquo;{t.quote}&rdquo;
                     </p>
                   </div>
@@ -365,20 +366,22 @@ export default function AdminTestimonialsPage() {
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                   <button
+                    type="button"
                     onClick={() => handleEdit(t)}
                     aria-label={`Sunting testimoni dari ${t.name}`}
-                    className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors"
+                    className="p-2 retro-btn-outline"
                     title="Sunting"
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDelete(t.id)}
                     aria-label={`Hapus testimoni dari ${t.name}`}
-                    className="p-2 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 transition-colors"
+                    className="p-2 bg-[var(--alert-tint)] hover:bg-[var(--alert)] text-[var(--alert)] hover:text-[#FFFDF8] border-2 border-[var(--alert)] transition-colors"
                     title="Hapus"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>

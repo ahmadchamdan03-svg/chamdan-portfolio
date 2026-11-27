@@ -7,10 +7,8 @@ import {
   Calculator,
   Scale,
   Coins,
-  Share2,
   BookOpen,
   CheckCircle2,
-  HelpCircle,
   Copy,
   Info,
 } from "lucide-react";
@@ -18,7 +16,6 @@ import {
 export default function FaraidhCalculatorPage() {
   const [activeTab, setActiveTab] = useState<"faraidh" | "zakat">("faraidh");
 
-  // --- State Faraidh ---
   const [totalTirkah, setTotalTirkah] = useState<number>(100000000);
   const [debtTirkah, setDebtTirkah] = useState<number>(0);
   const [wasiatTirkah, setWasiatTirkah] = useState<number>(0);
@@ -30,8 +27,7 @@ export default function FaraidhCalculatorPage() {
   const [hasFather, setHasFather] = useState<boolean>(true);
   const [hasMother, setHasMother] = useState<boolean>(true);
 
-  // --- State Zakat ---
-  const [goldPrice, setGoldPrice] = useState<number>(1500000); // Rp / gram
+  const [goldPrice, setGoldPrice] = useState<number>(1500000);
   const [cashAsset, setCashAsset] = useState<number>(150000000);
   const [businessAsset, setBusinessAsset] = useState<number>(0);
   const [goldAssetGrams, setGoldAssetGrams] = useState<number>(0);
@@ -39,8 +35,10 @@ export default function FaraidhCalculatorPage() {
 
   const [copied, setCopied] = useState(false);
 
-  // --- Logika Faraidh Turats ---
-  const netTirkah = Math.max(0, totalTirkah - debtTirkah - Math.min(wasiatTirkah, (totalTirkah - debtTirkah) / 3));
+  const netTirkah = Math.max(
+    0,
+    totalTirkah - debtTirkah - Math.min(wasiatTirkah, (totalTirkah - debtTirkah) / 3)
+  );
   const hasChild = numSons > 0 || numDaughters > 0;
 
   interface ShareResult {
@@ -51,10 +49,8 @@ export default function FaraidhCalculatorPage() {
   }
 
   const shares: ShareResult[] = [];
-
   let allocatedAmount = 0;
 
-  // 1. Pasangan (Suami / Istri)
   if (spouse === "husband") {
     const fraction = hasChild ? 1 / 4 : 1 / 2;
     const furudhStr = hasChild ? "1/4" : "1/2";
@@ -64,7 +60,9 @@ export default function FaraidhCalculatorPage() {
       waris: "Suami",
       furudh: furudhStr,
       nominal: amount,
-      notes: hasChild ? "Karena mayit memiliki keturunan (furu')" : "Karena mayit tidak memiliki anak",
+      notes: hasChild
+        ? "Karena mayit memiliki keturunan (furu')"
+        : "Karena mayit tidak memiliki anak",
     });
   } else if (spouse === "wife") {
     const fraction = hasChild ? 1 / 8 : 1 / 4;
@@ -75,11 +73,12 @@ export default function FaraidhCalculatorPage() {
       waris: numWives > 1 ? `Istri (${numWives} orang)` : "Istri",
       furudh: furudhStr,
       nominal: amount,
-      notes: `${numWives > 1 ? `Dibagi rata ${numWives} orang. ` : ""}${hasChild ? "Karena mayit memiliki keturunan" : "Karena tanpa keturunan"}`,
+      notes: `${numWives > 1 ? `Dibagi rata ${numWives} orang. ` : ""}${
+        hasChild ? "Karena mayit memiliki keturunan" : "Karena tanpa keturunan"
+      }`,
     });
   }
 
-  // 2. Ibu
   if (hasMother) {
     const fraction = hasChild ? 1 / 6 : 1 / 3;
     const furudhStr = hasChild ? "1/6" : "1/3";
@@ -89,14 +88,14 @@ export default function FaraidhCalculatorPage() {
       waris: "Ibu",
       furudh: furudhStr,
       nominal: amount,
-      notes: hasChild ? "Mendapat 1/6 karena ada anak" : "Mendapat 1/3 (tanpa anak/jamak saudara)",
+      notes: hasChild
+        ? "Mendapat 1/6 karena ada anak"
+        : "Mendapat 1/3 (tanpa anak/jamak saudara)",
     });
   }
 
-  // 3. Ayah
   if (hasFather) {
     if (numSons > 0) {
-      // Hanya 1/6 furudh mahdl
       const amount = netTirkah * (1 / 6);
       allocatedAmount += amount;
       shares.push({
@@ -106,7 +105,6 @@ export default function FaraidhCalculatorPage() {
         notes: "Mendapat 1/6 (bersama anak laki-laki)",
       });
     } else if (numDaughters > 0) {
-      // 1/6 + nanti ashobah ma'al ghoir jika ada sisa
       const amount = netTirkah * (1 / 6);
       allocatedAmount += amount;
       shares.push({
@@ -116,7 +114,6 @@ export default function FaraidhCalculatorPage() {
         notes: "1/6 furudh dan menerima sisa jika masih ada",
       });
     } else {
-      // Ashobah murni
       const remainingForFather = Math.max(0, netTirkah - allocatedAmount);
       allocatedAmount += remainingForFather;
       shares.push({
@@ -128,11 +125,9 @@ export default function FaraidhCalculatorPage() {
     }
   }
 
-  // 4. Keturunan (Anak Laki-laki & Perempuan)
   const remainingTirkah = Math.max(0, netTirkah - allocatedAmount);
 
   if (numSons > 0) {
-    // Ashobah bil-ghoir (Anak laki-laki 2 bagian, anak perempuan 1 bagian)
     const totalSharesCount = numSons * 2 + numDaughters;
     const unitShare = remainingTirkah / totalSharesCount;
 
@@ -154,22 +149,27 @@ export default function FaraidhCalculatorPage() {
       });
     }
   } else if (numDaughters > 0) {
-    // Anak perempuan tanpa anak laki-laki
     const fraction = numDaughters === 1 ? 1 / 2 : 2 / 3;
     const furudhStr = numDaughters === 1 ? "1/2" : "2/3";
     const amount = Math.min(remainingTirkah, netTirkah * fraction);
     shares.push({
-      waris: numDaughters === 1 ? "Anak Perempuan (Tunggal)" : `Anak Perempuan (${numDaughters} orang)`,
+      waris:
+        numDaughters === 1
+          ? "Anak Perempuan (Tunggal)"
+          : `Anak Perempuan (${numDaughters} orang)`,
       furudh: furudhStr,
       nominal: amount,
-      notes: numDaughters === 1 ? "Separuh harta" : `Dua pertiga dibagi rata ${numDaughters} orang`,
+      notes:
+        numDaughters === 1
+          ? "Separuh harta"
+          : `Dua pertiga dibagi rata ${numDaughters} orang`,
     });
   }
 
-  // --- Logika Zakat Mal ---
   const nisabGoldGrams = 85;
   const nisabNominal = nisabGoldGrams * goldPrice;
-  const totalZakatAsset = cashAsset + businessAsset + goldAssetGrams * goldPrice - shortTermDebt;
+  const totalZakatAsset =
+    cashAsset + businessAsset + goldAssetGrams * goldPrice - shortTermDebt;
   const isZakatObligatory = totalZakatAsset >= nisabNominal;
   const zakatToPay = isZakatObligatory ? totalZakatAsset * 0.025 : 0;
 
@@ -199,49 +199,53 @@ export default function FaraidhCalculatorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] dark:bg-stone-950 text-[#1c1917] dark:text-stone-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink)] py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        {/* Navigation & Header */}
         <div className="mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors mb-6 group font-mono"
+            className="inline-flex items-center gap-2 px-4 py-2 retro-btn-outline text-xs font-mono font-bold uppercase mb-6"
           >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Kembali ke Beranda Portofolio</span>
           </Link>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200 dark:border-stone-800 pb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-[var(--border-ink)] pb-6">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-serif italic text-stone-900 dark:text-stone-50">
-                Kalkulator Faraidh & Zakat
+              <span className="inline-block mb-2 px-2.5 py-0.5 bg-[#F2D68F] text-[#241A15] border border-[#241A15] font-mono font-bold text-[11px] uppercase">
+                UTILITAS SYARIAH
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-serif italic font-bold text-[var(--ink)]">
+                Kalkulator Faraidh &amp; Zakat
               </h1>
-              <p className="mt-1 text-sm text-stone-600 dark:text-stone-400 font-sans">
-                Aplikasi utilitas syariah berbasis kaidah klasik Turats (Matan Ar-Rahabiyyah & Fathul Qorib).
+              <p className="mt-1 text-sm text-[var(--ink-muted)] font-sans">
+                Utilitas syariah berbasis kaidah klasik Turats (Matan Ar-Rahabiyyah &amp; Fathul Qorib).
               </p>
             </div>
 
-            <div className="inline-flex p-1 bg-stone-200/60 dark:bg-stone-900/80 rounded-xl border border-stone-300 dark:border-stone-800 self-start sm:self-auto">
+            <div className="inline-flex p-1 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] self-start sm:self-auto gap-1">
               <button
+                type="button"
                 onClick={() => setActiveTab("faraidh")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-mono font-bold transition-all ${
                   activeTab === "faraidh"
-                    ? "bg-white dark:bg-stone-800 text-emerald-800 dark:text-emerald-400 shadow-sm font-semibold"
-                    : "text-stone-600 dark:text-stone-400 hover:text-stone-900"
+                    ? "bg-[#F2D68F] text-[#241A15] border border-[#241A15] shadow-[2px_2px_0_#241A15]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Scale className="w-3.5 h-3.5" />
+                <Scale className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Waris (Faraidh)</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab("zakat")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-mono font-bold transition-all ${
                   activeTab === "zakat"
-                    ? "bg-white dark:bg-stone-800 text-emerald-800 dark:text-emerald-400 shadow-sm font-semibold"
-                    : "text-stone-600 dark:text-stone-400 hover:text-stone-900"
+                    ? "bg-[#F2D68F] text-[#241A15] border border-[#241A15] shadow-[2px_2px_0_#241A15]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Coins className="w-3.5 h-3.5" />
+                <Coins className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Zakat Mal</span>
               </button>
             </div>
@@ -249,83 +253,82 @@ export default function FaraidhCalculatorPage() {
         </div>
 
         {activeTab === "faraidh" ? (
-          /* TAB FARAIDH */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Input Form Column */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="p-6 rounded-2xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 backdrop-blur-md shadow-sm space-y-5">
-                <h2 className="text-base font-semibold font-serif flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                  <Calculator className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-6 retro-card space-y-5">
+                <h2 className="text-base font-bold font-serif flex items-center gap-2 text-[var(--ink)]">
+                  <Calculator className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
                   <span>1. Harta Tirkah Peninggalan</span>
                 </h2>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="total-tirkah" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Total Harta Kotor (Rp)
                   </label>
                   <input
+                    id="total-tirkah"
                     type="number"
                     value={totalTirkah}
                     onChange={(e) => setTotalTirkah(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
-                      Hutang & Tajhiz (Rp)
+                    <label htmlFor="debt-tirkah" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
+                      Hutang &amp; Tajhiz (Rp)
                     </label>
                     <input
+                      id="debt-tirkah"
                       type="number"
                       value={debtTirkah}
                       onChange={(e) => setDebtTirkah(Number(e.target.value) || 0)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm retro-input font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                    <label htmlFor="wasiat-tirkah" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                       Wasiat Sah (Maks 1/3)
                     </label>
                     <input
+                      id="wasiat-tirkah"
                       type="number"
                       value={wasiatTirkah}
                       onChange={(e) => setWasiatTirkah(Number(e.target.value) || 0)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm retro-input font-mono"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs flex justify-between items-center">
-                  <span className="font-medium text-emerald-900 dark:text-emerald-300">Tirkah Bersih yang Dibagi:</span>
-                  <span className="font-mono font-bold text-emerald-800 dark:text-emerald-400 text-sm">
+                <div className="p-3.5 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] text-xs flex justify-between items-center">
+                  <span className="font-mono font-bold">Tirkah Bersih yang Dibagi:</span>
+                  <span className="font-mono font-bold text-sm">
                     Rp {netTirkah.toLocaleString("id-ID")}
                   </span>
                 </div>
               </div>
 
-              {/* Ahli Waris Configuration */}
-              <div className="p-6 rounded-2xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 backdrop-blur-md shadow-sm space-y-5">
-                <h2 className="text-base font-semibold font-serif flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                  <Scale className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-6 retro-card space-y-5">
+                <h2 className="text-base font-bold font-serif flex items-center gap-2 text-[var(--ink)]">
+                  <Scale className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
                   <span>2. Ahli Waris yang Ada</span>
                 </h2>
 
-                {/* Pasangan */}
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-2">
+                  <span className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-2">
                     Pasangan Hidup (Zawj / Zawjah)
-                  </label>
+                  </span>
                   <div className="grid grid-cols-3 gap-2">
                     {(["wife", "husband", "none"] as const).map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         onClick={() => setSpouse(opt)}
-                        className={`py-2 px-3 rounded-lg text-xs font-medium border text-center transition-all ${
+                        className={`py-2 px-3 text-xs font-mono font-bold border-2 border-[var(--border-ink)] text-center transition-all ${
                           spouse === opt
-                            ? "bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600"
-                            : "bg-stone-100 dark:bg-stone-800 border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300"
+                            ? "bg-[var(--terra)] text-[#FFFDF8] shadow-[2px_2px_0_var(--border-ink)]"
+                            : "bg-[var(--bg-band)] text-[var(--ink)]"
                         }`}
                       >
                         {opt === "wife" ? "Istri" : opt === "husband" ? "Suami" : "Tidak Ada"}
@@ -333,17 +336,19 @@ export default function FaraidhCalculatorPage() {
                     ))}
                   </div>
                   {spouse === "wife" && (
-                    <div className="mt-2 flex items-center gap-3">
-                      <span className="text-xs text-stone-500 font-mono">Jumlah Istri:</span>
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <span className="text-xs text-[var(--ink-muted)] font-mono font-bold">
+                        Jumlah Istri:
+                      </span>
                       {[1, 2, 3, 4].map((num) => (
                         <button
                           key={num}
                           type="button"
                           onClick={() => setNumWives(num)}
-                          className={`w-7 h-7 rounded text-xs font-mono ${
+                          className={`w-8 h-8 text-xs font-mono font-bold border border-[var(--border-ink)] ${
                             numWives === num
-                              ? "bg-emerald-600 text-white font-bold"
-                              : "bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
+                              ? "bg-[#F2D68F] text-[#241A15]"
+                              : "bg-[var(--bg-band)] text-[var(--ink)]"
                           }`}
                         >
                           {num}
@@ -353,89 +358,91 @@ export default function FaraidhCalculatorPage() {
                   )}
                 </div>
 
-                {/* Orang Tua */}
                 <div className="grid grid-cols-2 gap-4">
-                  <label className="flex items-center gap-2 p-3 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/40 cursor-pointer">
+                  <label className="flex items-center gap-2 p-3 border-2 border-[var(--border-ink)] bg-[var(--bg-band)]">
                     <input
                       type="checkbox"
                       checked={hasFather}
                       onChange={(e) => setHasFather(e.target.checked)}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span className="text-xs font-medium">Ayah Kandung</span>
+                    <span className="text-xs font-mono font-bold">Ayah Kandung</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-3 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/40 cursor-pointer">
+                  <label className="flex items-center gap-2 p-3 border-2 border-[var(--border-ink)] bg-[var(--bg-band)]">
                     <input
                       type="checkbox"
                       checked={hasMother}
                       onChange={(e) => setHasMother(e.target.checked)}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span className="text-xs font-medium">Ibu Kandung</span>
+                    <span className="text-xs font-mono font-bold">Ibu Kandung</span>
                   </label>
                 </div>
 
-                {/* Anak */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                    <label htmlFor="num-sons" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                       Anak Laki-laki (Ibn)
                     </label>
                     <input
+                      id="num-sons"
                       type="number"
                       min={0}
                       value={numSons}
                       onChange={(e) => setNumSons(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm retro-input font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                    <label htmlFor="num-daughters" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                       Anak Perempuan (Bint)
                     </label>
                     <input
+                      id="num-daughters"
                       type="number"
                       min={0}
                       value={numDaughters}
                       onChange={(e) => setNumDaughters(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm retro-input font-mono"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Results Column */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="p-6 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-md space-y-5">
+              <div className="p-6 retro-card space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-serif italic text-stone-900 dark:text-stone-50">
+                  <h2 className="text-lg font-serif italic font-bold text-[var(--ink)]">
                     Hasil Pembagian Waris
                   </h2>
                   <button
+                    type="button"
                     onClick={handleCopySummary}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 retro-btn-mustard text-xs font-mono font-bold"
                   >
-                    {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? (
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
                     <span>{copied ? "Tersalin!" : "Salin Hasil"}</span>
                   </button>
                 </div>
 
-                <div className="divide-y divide-stone-200 dark:divide-stone-800">
+                <div className="divide-y-2 divide-dashed divide-[var(--border-ink)]/40">
                   {shares.map((sh, idx) => (
                     <div key={idx} className="py-3.5 flex items-start justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-stone-900 dark:text-stone-100">{sh.waris}</span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                          <span className="font-bold text-sm text-[var(--ink)]">{sh.waris}</span>
+                          <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-[var(--petrol-tint)] text-[var(--petrol-ink)] border border-[var(--border-ink)]">
                             {sh.furudh}
                           </span>
                         </div>
-                        <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{sh.notes}</p>
+                        <p className="text-xs text-[var(--ink-muted)] mt-0.5">{sh.notes}</p>
                       </div>
                       <div className="text-right">
-                        <span className="font-mono text-sm font-bold text-stone-900 dark:text-emerald-400">
+                        <span className="font-mono text-sm font-bold text-[var(--terra)]">
                           Rp {Math.round(sh.nominal).toLocaleString("id-ID")}
                         </span>
                       </div>
@@ -443,139 +450,148 @@ export default function FaraidhCalculatorPage() {
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-stone-200 dark:border-stone-800 flex justify-between items-center text-xs text-stone-500 font-mono">
-                  <span>Total Terbagi:</span>
-                  <span className="font-bold text-stone-800 dark:text-stone-200">
+                <div className="pt-4 border-t-2 border-[var(--border-ink)] flex justify-between items-center text-xs font-mono">
+                  <span className="font-bold text-[var(--ink-muted)]">Total Terbagi:</span>
+                  <span className="font-bold text-[var(--ink)]">
                     Rp {shares.reduce((acc, s) => acc + s.nominal, 0).toLocaleString("id-ID")}
                   </span>
                 </div>
 
-                <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2.5">
-                  <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="p-4 retro-ticket text-xs text-[var(--ink)] flex items-start gap-2.5">
+                  <BookOpen className="w-4 h-4 shrink-0 mt-0.5 text-[var(--terra)]" aria-hidden="true" />
                   <p>
-                    Perhitungan didasarkan pada madzhab Syafi'i. Untuk kasus khusus (Aul, Radd, Ghorrowain, Kalalah, atau Hajb Nuqshan/Hirman jamak saudara), disarankan bermusyawarah langsung dengan asatidz ahli faraidh pesantren.
+                    Perhitungan didasarkan pada madzhab Syafi&apos;i. Untuk kasus khusus (Aul, Radd, Ghorrowain, Kalalah), disarankan bermusyawarah dengan asatidz ahli faraidh.
                   </p>
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          /* TAB ZAKAT MAL */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-6 space-y-6">
-              <div className="p-6 rounded-2xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 backdrop-blur-md shadow-sm space-y-5">
-                <h2 className="text-base font-semibold font-serif flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                  <Coins className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>1. Nisab & Nilai Acuan Emas</span>
+              <div className="p-6 retro-card space-y-5">
+                <h2 className="text-base font-bold font-serif flex items-center gap-2 text-[var(--ink)]">
+                  <Coins className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
+                  <span>1. Nisab &amp; Nilai Acuan Emas</span>
                 </h2>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="gold-price" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Harga Emas Murni Saat Ini (Rp / Gram)
                   </label>
                   <input
+                    id="gold-price"
                     type="number"
                     value={goldPrice}
                     onChange={(e) => setGoldPrice(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
-                  <p className="text-[11px] text-stone-500 mt-1 font-mono">
+                  <p className="text-[11px] text-[var(--ink-muted)] mt-1.5 font-mono font-bold">
                     Nisab Zakat Mal (85 Gram Emas): Rp {nisabNominal.toLocaleString("id-ID")}
                   </p>
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 backdrop-blur-md shadow-sm space-y-5">
-                <h2 className="text-base font-semibold font-serif flex items-center gap-2 text-stone-900 dark:text-stone-100">
-                  <Coins className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>2. Harta Tabungan & Usaha (Telah Mencapai 1 Haul)</span>
+              <div className="p-6 retro-card space-y-5">
+                <h2 className="text-base font-bold font-serif flex items-center gap-2 text-[var(--ink)]">
+                  <Coins className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
+                  <span>2. Harta Tabungan &amp; Usaha (1 Haul)</span>
                 </h2>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="cash-asset" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Uang Tunai, Tabungan, Deposito (Rp)
                   </label>
                   <input
+                    id="cash-asset"
                     type="number"
                     value={cashAsset}
                     onChange={(e) => setCashAsset(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="business-asset" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Aset Perniagaan / Nilai Barang Dagangan (Rp)
                   </label>
                   <input
+                    id="business-asset"
                     type="number"
                     value={businessAsset}
                     onChange={(e) => setBusinessAsset(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="gold-grams" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Emas Simpanan Tidak Dipakai (Gram)
                   </label>
                   <input
+                    id="gold-grams"
                     type="number"
                     value={goldAssetGrams}
                     onChange={(e) => setGoldAssetGrams(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono text-stone-600 dark:text-stone-400 mb-1">
+                  <label htmlFor="short-debt" className="block text-xs font-mono font-bold text-[var(--ink-muted)] mb-1">
                     Hutang Jatuh Tempo Tahun Ini (Pengurang) (Rp)
                   </label>
                   <input
+                    id="short-debt"
                     type="number"
                     value={shortTermDebt}
                     onChange={(e) => setShortTermDebt(Number(e.target.value) || 0)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm retro-input font-mono"
                   />
                 </div>
               </div>
             </div>
 
             <div className="lg:col-span-6 space-y-6">
-              <div className="p-6 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-md space-y-5">
+              <div className="p-6 retro-card space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-serif italic text-stone-900 dark:text-stone-50">
+                  <h2 className="text-lg font-serif italic font-bold text-[var(--ink)]">
                     Hasil Kalkulasi Zakat Mal
                   </h2>
                   <button
+                    type="button"
                     onClick={handleCopySummary}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 retro-btn-mustard text-xs font-mono font-bold"
                   >
-                    {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? (
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
                     <span>{copied ? "Tersalin!" : "Salin Ringkasan"}</span>
                   </button>
                 </div>
 
-                <div className="p-4 rounded-xl bg-stone-50 dark:bg-stone-950/60 border border-stone-200 dark:border-stone-800 space-y-3 font-mono text-xs">
+                <div className="p-4 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] space-y-3 font-mono text-xs">
                   <div className="flex justify-between">
-                    <span className="text-stone-500">Nisab Acuan:</span>
-                    <span className="font-semibold text-stone-800 dark:text-stone-200">
+                    <span className="text-[var(--ink-muted)]">Nisab Acuan:</span>
+                    <span className="font-bold text-[var(--ink)]">
                       Rp {nisabNominal.toLocaleString("id-ID")}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-stone-500">Total Harta Kena Zakat:</span>
-                    <span className="font-semibold text-stone-800 dark:text-stone-200">
+                    <span className="text-[var(--ink-muted)]">Total Harta Kena Zakat:</span>
+                    <span className="font-bold text-[var(--ink)]">
                       Rp {totalZakatAsset.toLocaleString("id-ID")}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-stone-200 dark:border-stone-800">
-                    <span className="text-stone-500 font-sans font-medium">Status Kewajiban:</span>
+                  <div className="flex justify-between items-center pt-2 border-t border-[var(--border-ink)]/40">
+                    <span className="font-sans font-bold text-[var(--ink)]">Status Kewajiban:</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                      className={`px-2 py-0.5 text-[11px] font-bold border border-[var(--border-ink)] ${
                         isZakatObligatory
-                          ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300"
-                          : "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300"
+                          ? "bg-[var(--petrol)] text-[#FFFDF8]"
+                          : "bg-[#F2D68F] text-[#241A15]"
                       }`}
                     >
                       {isZakatObligatory ? "WAJIB ZAKAT" : "BELUM WAJIB ZAKAT"}
@@ -583,27 +599,27 @@ export default function FaraidhCalculatorPage() {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-center space-y-1">
-                  <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono">
+                <div className="p-5 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] shadow-[4px_4px_0_#241A15] text-center space-y-1">
+                  <span className="text-xs font-mono font-bold">
                     Besaran Zakat yang Harus Dikeluarkan (2.5%)
                   </span>
-                  <div className="text-2xl sm:text-3xl font-serif font-bold text-emerald-900 dark:text-emerald-300">
+                  <div className="text-2xl sm:text-3xl font-serif font-bold text-[#241A15]">
                     Rp {Math.round(zakatToPay).toLocaleString("id-ID")}
                   </div>
                   {!isZakatObligatory && (
-                    <p className="text-[11px] text-stone-500 pt-1">
-                      Harta belum memenuhi batas nisab 85 gram emas. Namun tetap sangat dianjurkan berinfaq/sedekah sukarela.
+                    <p className="text-[11px] text-[#574337] pt-1 font-medium">
+                      Harta belum memenuhi batas nisab 85 gram emas.
                     </p>
                   )}
                 </div>
 
-                <div className="p-4 rounded-xl bg-stone-100 dark:bg-stone-800/50 text-xs text-stone-600 dark:text-stone-400 space-y-1">
-                  <div className="flex items-center gap-1.5 font-semibold text-stone-800 dark:text-stone-200">
-                    <Info className="w-3.5 h-3.5" />
+                <div className="p-4 retro-ticket text-xs text-[var(--ink)] space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold font-mono">
+                    <Info className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
                     <span>Ketentuan Syariah:</span>
                   </div>
-                  <p>
-                    Zakat Mal dikeluarkan setelah harta dimiliki genap satu tahun hijriyah (Haul) dan berada di atas nisab sepanjang tahun tanpa berkurang di bawah nisab menurut qaul mu'tamad.
+                  <p className="text-[var(--ink-muted)]">
+                    Zakat Mal dikeluarkan setelah harta dimiliki genap satu tahun hijriyah (Haul) dan berada di atas nisab menurut qaul mu&apos;tamad.
                   </p>
                 </div>
               </div>

@@ -10,34 +10,28 @@ interface ExperienceSectionProps {
   lang?: "ID" | "EN" | "AR";
 }
 
-function TimelineCard({
-  item,
-}: {
-  item: Experience;
-}) {
+function TimelineCard({ item }: { item: Experience }) {
   return (
     <motion.div
-      initial={{ opacity: 0.35, y: 20 }}
+      initial={{ opacity: 0.4, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.4 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
+      viewport={{ once: false, amount: 0.35 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
       className="relative flex items-center gap-4 sm:gap-6 group"
     >
-      {/* Node / Marker on the Timeline */}
-      <div className="relative z-10 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-stone-900 border-2 border-emerald-500/60 shadow-[0_0_20px_rgba(16,185,129,0.35)] shrink-0 group-hover:border-[#fbbf24] group-hover:scale-110 transition-all duration-300">
-        <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400 group-hover:bg-[#fbbf24] transition-colors" />
+      {/* Square Archival Node */}
+      <div className="relative z-10 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 bg-[#F2D68F] border-2 border-[#241A15] shadow-[2px_2px_0_#241A15] shrink-0">
+        <span className="w-3 h-3 bg-[var(--terra)] border border-[#241A15]" />
       </div>
 
-      {/* Card Content with Glassmorphism */}
-      <div className="flex-1 rounded-2xl bg-stone-900/80 backdrop-blur-xl border border-emerald-900/40 px-5 py-4 sm:px-6 sm:py-5 shadow-lg hover:border-emerald-500/40 hover:shadow-[0_10px_30px_rgba(16,185,129,0.12)] transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Organization Name */}
-        <h3 className="text-base sm:text-lg md:text-xl font-serif font-bold text-white group-hover:text-emerald-300 transition-colors">
+      {/* Ledger Entry Card */}
+      <div className="flex-1 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] px-5 py-4 sm:px-6 sm:py-5 shadow-[4px_4px_0_var(--border-ink)] group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[6px_6px_0_var(--border-ink)] transition-all duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h3 className="text-base sm:text-lg md:text-xl font-serif font-bold text-[var(--ink)] group-hover:text-[var(--terra)] transition-colors">
           {item.organization}
         </h3>
 
-        {/* Period Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/40 text-emerald-300 text-xs font-mono font-medium self-start sm:self-auto shrink-0 shadow-xs">
-          <Calendar className="w-3.5 h-3.5 text-amber-400" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-ticket)] border-2 border-dashed border-[var(--border-ink)] text-[var(--ink)] text-xs font-mono font-bold self-start sm:self-auto shrink-0">
+          <Calendar className="w-3.5 h-3.5 text-[var(--terra)]" aria-hidden="true" />
           <span>{item.period}</span>
         </div>
       </div>
@@ -52,7 +46,6 @@ export default function ExperienceSection({ lang = "ID" }: ExperienceSectionProp
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Scroll Progress for glowing vertical timeline line
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 65%", "end 75%"],
@@ -80,9 +73,13 @@ export default function ExperienceSection({ lang = "ID" }: ExperienceSectionProp
         }
 
         if (data) {
-          // Chronological sort ensuring newest to oldest
           const sorted = [...data].sort((a, b) => {
-            if (a.sort_order !== undefined && b.sort_order !== undefined && a.sort_order !== null && b.sort_order !== null) {
+            if (
+              a.sort_order !== undefined &&
+              b.sort_order !== undefined &&
+              a.sort_order !== null &&
+              b.sort_order !== null
+            ) {
               return a.sort_order - b.sort_order;
             }
             const getYear = (p: string) => {
@@ -95,7 +92,8 @@ export default function ExperienceSection({ lang = "ID" }: ExperienceSectionProp
           setExperiences(sorted);
         }
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Gagal memuat data pengalaman dari Supabase";
+        const message =
+          err instanceof Error ? err.message : "Gagal memuat data pengalaman dari Supabase";
         setError(message);
       } finally {
         setLoading(false);
@@ -109,75 +107,65 @@ export default function ExperienceSection({ lang = "ID" }: ExperienceSectionProp
     <section
       id="experience"
       ref={containerRef}
-      className="relative w-full py-28 px-4 sm:px-8 bg-[#0a100d] text-stone-200 overflow-hidden"
+      className="relative w-full py-24 px-4 sm:px-8 bg-[var(--bg-paper)] text-[var(--ink)] border-b-2 border-[var(--border-ink)] overflow-hidden"
     >
-      {/* Subtle Background Glows */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-5xl mx-auto relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 border-b border-stone-800/80 pb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-14 border-b-2 border-[var(--border-ink)] pb-6">
           <div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white tracking-tight">
+            <span className="inline-block mb-2 px-2.5 py-0.5 bg-[var(--bg-ticket)] border border-[var(--border-ink)] font-mono font-bold text-xs uppercase tracking-widest text-[var(--ink)]">
+              08 / KHIDMAH &amp; AMANAH
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[var(--ink)] tracking-tight">
               {lang === "ID" ? (
                 <>
-                  Pengalaman <span className="text-emerald-400 italic">&amp; Pengabdian</span>
+                  Pengalaman <span className="text-[var(--terra)] italic">&amp; Pengabdian</span>
                 </>
               ) : (
                 <>
-                  Experience <span className="text-emerald-400 italic">&amp; Service</span>
+                  Experience <span className="text-[var(--terra)] italic">&amp; Service</span>
                 </>
               )}
             </h2>
           </div>
         </div>
 
-        {/* State: Loading */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-20 text-stone-400">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400 mb-3" />
-            <p className="text-sm">Menghubungkan ke database Supabase...</p>
+          <div className="flex flex-col items-center justify-center py-20 text-[var(--ink-muted)]">
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--terra)] mb-3" aria-hidden="true" />
+            <p className="text-sm font-mono">Menghubungkan ke database Supabase...</p>
           </div>
         )}
 
-        {/* State: Error */}
         {error && (
-          <div className="p-6 rounded-2xl bg-amber-950/50 border border-amber-800/60 text-amber-200 flex items-start gap-3 my-8">
-            <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-6 bg-[var(--alert-tint)] border-2 border-[var(--alert)] text-[var(--alert)] flex items-start gap-3 my-8">
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-sm">Gagal memuat data dari Supabase</p>
-              <p className="text-xs text-amber-300 mt-1">{error}</p>
+              <p className="font-bold font-mono text-sm">Gagal memuat data dari Supabase</p>
+              <p className="text-xs mt-1">{error}</p>
             </div>
           </div>
         )}
 
-        {/* State: Empty */}
         {!loading && !error && experiences.length === 0 && (
-          <div className="text-center py-20 text-stone-400">
-            <p className="text-sm">Belum ada data pengalaman di database Supabase.</p>
+          <div className="text-center py-16 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] text-[var(--ink-muted)]">
+            <p className="text-sm font-mono">Belum ada data pengalaman di database Supabase.</p>
           </div>
         )}
 
-        {/* State: Success Timeline */}
         {!loading && !error && experiences.length > 0 && (
           <div className="relative">
-            {/* 1. Static Dim Background Line */}
-            <div className="absolute left-5 sm:left-6 top-6 bottom-6 w-0.5 bg-stone-800 -translate-x-1/2" />
+            {/* Static Sepia Timeline Track */}
+            <div className="absolute left-5 sm:left-6 top-6 bottom-6 w-0.5 bg-[var(--border-ink)]/30 -translate-x-1/2" />
 
-            {/* 2. Interactive Glowing Progress Line driven by Scroll */}
+            {/* Terracotta Scroll Indicator */}
             <motion.div
               style={{ scaleY }}
-              className="absolute left-5 sm:left-6 top-6 bottom-6 w-1 origin-top -translate-x-1/2 bg-gradient-to-b from-emerald-400 via-[#fbbf24] to-emerald-500 shadow-[0_0_16px_rgba(16,185,129,0.9)] rounded-full z-0"
+              className="absolute left-5 sm:left-6 top-6 bottom-6 w-1 origin-top -translate-x-1/2 bg-[var(--terra)] z-0"
             />
 
-            {/* 3. Timeline Items */}
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-6">
               {experiences.map((item) => (
-                <TimelineCard
-                  key={item.id}
-                  item={item}
-                />
+                <TimelineCard key={item.id} item={item} />
               ))}
             </div>
           </div>

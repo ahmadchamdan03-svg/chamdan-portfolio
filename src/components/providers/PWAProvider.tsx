@@ -19,7 +19,7 @@ export default function PWAProvider({ children }: { children: React.ReactNode })
   const [showInstallPill, setShowInstallPill] = useState(false);
 
   useEffect(() => {
-    // 1. Register Service Worker
+    // 1. Register Service Worker in production
     if (typeof window !== "undefined" && "serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       navigator.serviceWorker
         .register("/sw.js")
@@ -40,7 +40,7 @@ export default function PWAProvider({ children }: { children: React.ReactNode })
       window.addEventListener("online", handleOnline);
       window.addEventListener("offline", handleOffline);
 
-      // 3. BeforeInstallPrompt for PWA install pill
+      // 3. BeforeInstallPrompt for PWA install ticket
       const handleBeforeInstall = (e: Event) => {
         e.preventDefault();
         setDeferredPrompt(e);
@@ -77,33 +77,35 @@ export default function PWAProvider({ children }: { children: React.ReactNode })
         <aside
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-amber-500/90 dark:bg-amber-600/90 text-white text-xs font-medium shadow-lg backdrop-blur-md animate-fade-in"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 bg-[#F2D68F] text-[#241A15] border-2 border-[#241A15] shadow-[4px_4px_0_#241A15] text-xs font-mono font-bold"
         >
-          <WifiOff className="w-4 h-4 shrink-0" />
+          <WifiOff className="w-4 h-4 shrink-0 text-[#8F2818]" aria-hidden="true" />
           <span>Mode Luring Aktif: Membaca dari arsip cache lokal.</span>
         </aside>
       )}
 
-      {/* Install PWA Prompt Pill */}
+      {/* Install PWA Prompt Ticket */}
       {showInstallPill && (
         <aside
           aria-label="Pasang Aplikasi Web"
-          className="fixed bottom-6 left-6 z-40 hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-full bg-emerald-950/90 border border-emerald-500/30 text-emerald-200 text-xs font-mono shadow-2xl backdrop-blur-md"
+          className="fixed bottom-6 left-6 z-40 hidden sm:flex items-center gap-3 px-4 py-2.5 bg-[var(--bg-card)] border-2 border-[var(--border-ink)] text-[var(--ink)] text-xs font-mono shadow-[4px_4px_0_var(--border-ink)]"
         >
-          <Download className="w-4 h-4 text-emerald-400 animate-bounce" />
+          <Download className="w-4 h-4 text-[var(--terra)]" aria-hidden="true" />
           <span>Pasang Web Portofolio di Layar Utama?</span>
           <button
+            type="button"
             onClick={handleInstallClick}
-            className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-sans font-semibold hover:bg-emerald-400 transition-colors"
+            className="px-3 py-1.5 retro-btn-terra font-sans font-bold text-xs"
           >
             Pasang
           </button>
           <button
+            type="button"
             onClick={() => setShowInstallPill(false)}
-            className="p-1 text-slate-400 hover:text-white"
-            aria-label="Tutup"
+            className="p-1.5 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            aria-label="Tutup banner pemasangan aplikasi"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </aside>
       )}

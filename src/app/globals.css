@@ -2,17 +2,66 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Retro Vintage Editorial Archive Tokens */
 :root {
-  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), monospace;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), "Consolas", "Courier New", monospace;
   --font-arabic: var(--font-amiri), "Traditional Arabic", "Amiri", serif;
-  
-  --emerald-primary: #047857;
-  --emerald-dark: #064e3b;
-  --emerald-deep: #022c22;
-  --gold-accent: #d97706;
-  --gold-light: #fbbf24;
+
+  --bg-paper: #F4EBDC;
+  --bg-card: #FBF5EA;
+  --bg-band: #E9DCC6;
+  --bg-ticket: #E4D5BC;
+  --ink: #241A15;
+  --ink-muted: #574337;
+  --border-ink: #241A15;
+
+  --terra: #A63D22;
+  --terra-hover: #8C311A;
+  --alert: #8F2818;
+  --alert-tint: #F9E4DC;
+  --mustard: #F2D68F;
+  --mustard-mid: #E7BE66;
+  --ochre: #7A4E06;
+  --petrol: #1E5266;
+  --petrol-hover: #173F4F;
+  --petrol-tint: #DCE9EC;
+  --petrol-ink: #173F4F;
+  --charcoal: #4A423C;
+  --cream-ink: #FFFDF8;
+
+  --shadow-hard: 4px 4px 0 #241A15;
+  --shadow-sm: 2px 2px 0 #241A15;
+  --shadow-lg: 6px 6px 0 #241A15;
+}
+
+.dark {
+  --bg-paper: #18120F;
+  --bg-card: #231A15;
+  --bg-band: #2E221C;
+  --bg-ticket: #362821;
+  --ink: #F4EBDC;
+  --ink-muted: #CBB9A3;
+  --border-ink: #8C735B;
+
+  --terra: #B9492D;
+  --terra-hover: #9F3B22;
+  --alert: #C44530;
+  --alert-tint: #3B1812;
+  --mustard: #F2D68F;
+  --mustard-mid: #E7BE66;
+  --ochre: #F2D68F;
+  --petrol: #1E5266;
+  --petrol-hover: #286982;
+  --petrol-tint: #132C36;
+  --petrol-ink: #BCE0EC;
+  --charcoal: #4A423C;
+  --cream-ink: #FFFDF8;
+
+  --shadow-hard: 4px 4px 0 #090605;
+  --shadow-sm: 2px 2px 0 #090605;
+  --shadow-lg: 6px 6px 0 #090605;
 }
 
 @theme inline {
@@ -20,13 +69,35 @@
   --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
   --font-arabic: var(--font-arabic);
+  --color-paper: var(--bg-paper);
+  --color-card: var(--bg-card);
+  --color-band: var(--bg-band);
+  --color-ticket: var(--bg-ticket);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-terra: var(--terra);
+  --color-alert: var(--alert);
+  --color-alert-tint: var(--alert-tint);
+  --color-mustard: var(--mustard);
+  --color-ochre: var(--ochre);
+  --color-petrol: var(--petrol);
+  --color-petrol-tint: var(--petrol-tint);
+  --color-petrol-ink: var(--petrol-ink);
+  --color-charcoal: var(--charcoal);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-html.lenis, html.lenis body {
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+html.lenis,
+html.lenis body {
   height: auto;
 }
 
@@ -46,6 +117,31 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
+/* Accessible interaction affordances (R-32 & R-39) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--terra);
+    outline-offset: 2px;
+  }
+}
+
 .font-arabic {
   font-family: var(--font-arabic);
 }
@@ -54,19 +150,127 @@ html.lenis, html.lenis body {
   font-family: var(--font-serif);
 }
 
-/* Glassmorphism custom utils */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(6, 78, 59, 0.08);
+/* Tactile Retro Editorial Utility Primitives */
+.retro-card {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-hard);
 }
 
-.glass-panel-dark {
-  background: rgba(10, 20, 18, 0.75);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(251, 191, 36, 0.15);
+.retro-band {
+  background-color: var(--bg-band);
+  border-color: var(--border-ink);
+}
+
+.retro-ticket {
+  background-color: var(--bg-ticket);
+  border: 2px dashed var(--border-ink);
+}
+
+.retro-btn-terra {
+  background-color: var(--terra);
+  color: var(--cream-ink);
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.retro-btn-terra:hover:not(:disabled) {
+  background-color: var(--terra-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-hard);
+}
+.retro-btn-terra:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-ink);
+}
+
+.retro-btn-petrol {
+  background-color: var(--petrol);
+  color: var(--cream-ink);
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.retro-btn-petrol:hover:not(:disabled) {
+  background-color: var(--petrol-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-hard);
+}
+.retro-btn-petrol:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-ink);
+}
+
+.retro-btn-mustard {
+  background-color: var(--mustard);
+  color: #241A15;
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.retro-btn-mustard:hover:not(:disabled) {
+  background-color: var(--mustard-mid);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-hard);
+}
+.retro-btn-mustard:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-ink);
+}
+
+.retro-btn-outline {
+  background-color: var(--bg-card);
+  color: var(--ink);
+  border: 2px solid var(--border-ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+.retro-btn-outline:hover:not(:disabled) {
+  background-color: var(--bg-band);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-hard);
+}
+
+.retro-stamp {
+  border: 3px double var(--terra);
+  color: var(--terra);
+  background-color: var(--bg-card);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.retro-input {
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  border: 2px solid var(--border-ink);
+}
+.retro-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.75;
+}
+.retro-input:focus {
+  outline: none;
+  border-color: var(--terra);
+  box-shadow: 2px 2px 0 var(--terra);
+}
+
+/* Ben-Day halftone corner motif */
+.halftone-corner {
+  background-image: radial-gradient(rgba(36, 26, 21, 0.14) 2px, transparent 2px);
+  background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 72%);
+  mask-image: linear-gradient(135deg, #000 0%, transparent 72%);
+}
+.dark .halftone-corner {
+  background-image: radial-gradient(rgba(244, 235, 220, 0.12) 2px, transparent 2px);
+}
+
+/* Archival masking tape accent */
+.tape-strip {
+  background: rgba(242, 214, 143, 0.9);
+  border: 2px solid var(--border-ink);
 }
 
 /* Marquee Animation */
@@ -89,21 +293,34 @@ html.lenis, html.lenis body {
   animation-play-state: paused;
 }
 
-/* Custom Emerald & Stone Scrollbar */
+/* Custom Sepia & Terracotta Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1c1917;
+  background: var(--bg-band);
+  border-left: 1px solid var(--border-ink);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #047857;
-  border-radius: 4px;
+  background: var(--terra);
+  border: 1px solid var(--border-ink);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #059669;
+  background: var(--terra-hover);
+}
+
+/* Reduced motion support (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
 }
