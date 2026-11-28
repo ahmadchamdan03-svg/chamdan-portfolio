@@ -180,6 +180,13 @@ export default function AdminKoneksiWaPage() {
     if (!modalOpen && !tutorialOpen) {
       return;
     }
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.dataset.modalOpen = "true";
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setModalOpen(false);
@@ -187,7 +194,13 @@ export default function AdminKoneksiWaPage() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      delete document.body.dataset.modalOpen;
+    };
   }, [modalOpen, tutorialOpen]);
 
   // Auto-advance from Step 2 (Scan Tautan WA) to Step 3 (API Key) once connected.
@@ -796,6 +809,7 @@ export default function AdminKoneksiWaPage() {
       {/* 3-Step Wizard Modal: 1. Nama -> 2. Scan Tautan WA -> 3. API Key */}
       {modalOpen && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
           onClick={() => setModalOpen(false)}
         >
@@ -803,7 +817,10 @@ export default function AdminKoneksiWaPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-wa-device-title"
-            className="retro-card w-full max-w-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+            data-lenis-prevent
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            className="retro-card w-full max-w-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1083,6 +1100,7 @@ export default function AdminKoneksiWaPage() {
       {/* Pop-Up Tutorial / Tata Cara Integrasi API & Multi-Device */}
       {tutorialOpen && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
           onClick={() => setTutorialOpen(false)}
         >
@@ -1090,12 +1108,13 @@ export default function AdminKoneksiWaPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="tutorial-wa-title"
-            className="retro-card w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+            data-lenis-prevent
+            className="retro-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-ink)]">
+            <div className="shrink-0 p-5 sm:p-6 pb-4 border-b-2 border-[var(--border-ink)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <BookOpen className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                <BookOpen className="w-5 h-5 text-[var(--terra)] shrink-0" aria-hidden="true" />
                 <div>
                   <h2
                     id="tutorial-wa-title"
@@ -1112,13 +1131,19 @@ export default function AdminKoneksiWaPage() {
                 type="button"
                 onClick={() => setTutorialOpen(false)}
                 aria-label="Tutup pop-up tutorial"
-                className="p-1.5 retro-btn-outline"
+                className="p-1.5 retro-btn-outline shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Step 1: Alur Perangkat */}
+            <div
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5"
+            >
+              {/* Step 1: Alur Perangkat */}
             <div className="p-4 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] space-y-2">
               <h3 className="font-mono font-bold text-xs uppercase text-[var(--terra)]">
                 1. Hubungkan Perangkat & Ambil API Key
@@ -1239,8 +1264,9 @@ export default function AdminKoneksiWaPage() {
                 Agar antrean <code className="font-mono">pending</code> otomatis terkirim ke WhatsApp penerima secara real-time, pastikan ada 1 server Node persisten (<code className="font-mono">npm run start</code> atau VPS) yang membuka halaman Admin ini dalam status login dan perangkat berstatus <strong>Connected</strong>.
               </p>
             </div>
+            </div>
 
-            <div className="flex justify-end pt-1">
+            <div className="shrink-0 px-5 sm:px-6 py-4 border-t-2 border-[var(--border-ink)] bg-[var(--bg-band)] flex justify-end">
               <button
                 type="button"
                 onClick={() => setTutorialOpen(false)}
