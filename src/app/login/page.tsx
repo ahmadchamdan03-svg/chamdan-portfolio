@@ -19,8 +19,13 @@ export default function LoginPage() {
     setErrorMsg(null);
 
     try {
+      const rawIdentifier = email.trim();
+      const normalizedEmail = rawIdentifier.includes("@")
+        ? rawIdentifier
+        : `${rawIdentifier.toLowerCase()}@chamdan.site`;
+
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: normalizedEmail,
         password: password.trim(),
       });
 
@@ -30,6 +35,7 @@ export default function LoginPage() {
 
       if (data.session) {
         router.push("/admin");
+        router.refresh();
       }
     } catch (err: unknown) {
       const msg =
@@ -77,15 +83,16 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label htmlFor="login-email" className="block text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-              Email
+              ID Admin / Email
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 id="login-email"
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
-                placeholder="email@chamdan.site"
+                placeholder="chamdan atau chamdan@chamdan.site"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 retro-input text-sm"
