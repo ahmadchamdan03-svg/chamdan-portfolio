@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   ArrowRight,
   LogIn,
+  BookOpen,
+  ShieldAlert,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useWaEngine } from "@/components/providers/WaEngineProvider";
@@ -84,6 +86,49 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.wa_locks;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.wa_devices;`;
 
 type WizardStep = "name" | "scan" | "apikey";
+type TutorialTab = "nextjs" | "php" | "curl";
+
+const TUTORIAL_SNIPPETS: Record<TutorialTab, string> = {
+  nextjs: `// Panggil dari API Route / Server Action web lain (sisi server)
+const res = await fetch("https://www.chamdan.site/api/v1/send-message", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.WA_GATEWAY_TOKEN}\`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    recipient: "081234567890",
+    message: "Assalamualaikum, pesan otomatis dari web eksternal.",
+  }),
+});
+
+const data = await res.json();
+// HTTP 201 -> { success: true, outbox: { id, status: "pending", ... } }`,
+  php: `<?php
+// Panggil dari backend PHP / Laravel (controller / job)
+$ch = curl_init("https://www.chamdan.site/api/v1/send-message");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => [
+        "Authorization: Bearer " . env("WA_GATEWAY_TOKEN"),
+        "Content-Type: application/json",
+    ],
+    CURLOPT_POSTFIELDS => json_encode([
+        "recipient" => "6281234567890",
+        "message" => "Assalamualaikum, notifikasi pembayaran berhasil.",
+    ]),
+]);
+$response = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE); // 201 jika berhasil masuk antrean`,
+  curl: `curl -X POST https://www.chamdan.site/api/v1/send-message \\
+  -H "Authorization: Bearer cw_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "recipient": "6281234567890",
+    "message": "Halo, uji pengiriman pesan dari terminal."
+  }'`,
+};
 
 export default function AdminKoneksiWaPage() {
   const {
@@ -116,6 +161,9 @@ export default function AdminKoneksiWaPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedWizardKey, setCopiedWizardKey] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialTab, setTutorialTab] = useState<TutorialTab>("nextjs");
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<{
     type: "success" | "error";
     text: string;
@@ -129,17 +177,18 @@ export default function AdminKoneksiWaPage() {
   }, []);
 
   useEffect(() => {
-    if (!modalOpen) {
+    if (!modalOpen && !tutorialOpen) {
       return;
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setModalOpen(false);
+        setTutorialOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalOpen]);
+  }, [modalOpen, tutorialOpen]);
 
   // Auto-advance from Step 2 (Scan Tautan WA) to Step 3 (API Key) once connected.
   useEffect(() => {
@@ -370,6 +419,19 @@ export default function AdminKoneksiWaPage() {
     }
   };
 
+  const handleCopySnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(TUTORIAL_SNIPPETS[tutorialTab]);
+      setCopiedSnippet(true);
+      window.setTimeout(() => setCopiedSnippet(false), 2000);
+    } catch {
+      setBannerMsg({
+        type: "error",
+        text: "Gagal menyalin contoh kode integrasi.",
+      });
+    }
+  };
+
   function renderStatusBadge(status: string) {
     if (status === "connected") {
       return (
@@ -424,6 +486,14 @@ export default function AdminKoneksiWaPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setTutorialOpen(true)}
+            className="retro-btn-mustard px-3.5 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5"
+          >
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>Tutorial / Tata Cara</span>
+          </button>
           <button
             type="button"
             onClick={() => void refreshDevices()}
@@ -691,11 +761,21 @@ export default function AdminKoneksiWaPage() {
 
       {/* External API Endpoint Reference */}
       <div className="retro-card p-6 space-y-4">
-        <div className="flex items-center gap-2 pb-3 border-b-2 border-[var(--border-ink)]">
-          <Terminal className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
-          <h2 className="font-serif font-bold text-lg text-[var(--ink)]">
-            Spesifikasi Endpoint API Gateway Eksternal
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[var(--border-ink)]">
+          <div className="flex items-center gap-2">
+            <Terminal className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+            <h2 className="font-serif font-bold text-lg text-[var(--ink)]">
+              Spesifikasi Endpoint API Gateway Eksternal
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTutorialOpen(true)}
+            className="retro-btn-mustard px-3 py-1.5 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5"
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Lihat Panduan Lengkap</span>
+          </button>
         </div>
         <p className="text-sm text-[var(--ink-muted)]">
           Gunakan header <code className="font-mono text-xs bg-[var(--bg-band)] px-1.5 py-0.5 border border-[var(--border-ink)]">Authorization: Bearer &lt;api_key&gt;</code> untuk mengantrekan pesan ke{" "}
@@ -996,6 +1076,179 @@ export default function AdminKoneksiWaPage() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Pop-Up Tutorial / Tata Cara Integrasi API & Multi-Device */}
+      {tutorialOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          onClick={() => setTutorialOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tutorial-wa-title"
+            className="retro-card w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-ink)]">
+              <div className="flex items-center gap-2.5">
+                <BookOpen className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                <div>
+                  <h2
+                    id="tutorial-wa-title"
+                    className="font-serif font-bold text-lg sm:text-xl text-[var(--ink)]"
+                  >
+                    Tutorial & Tata Cara Pakai API Key WA Gateway
+                  </h2>
+                  <p className="text-xs text-[var(--ink-muted)] font-mono">
+                    Panduan integrasi endpoint antar-website untuk Haflah, A&apos;lawna, Dzaween, atau sistem lain
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTutorialOpen(false)}
+                aria-label="Tutup pop-up tutorial"
+                className="p-1.5 retro-btn-outline"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Step 1: Alur Perangkat */}
+            <div className="p-4 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] space-y-2">
+              <h3 className="font-mono font-bold text-xs uppercase text-[var(--terra)]">
+                1. Hubungkan Perangkat & Ambil API Key
+              </h3>
+              <ol className="text-xs sm:text-sm text-[var(--ink)] space-y-1.5 list-decimal list-inside leading-relaxed">
+                <li>
+                  Klik <strong>Tambah Perangkat</strong>, isi nama identitas bot/perangkat, lalu pindai QR Code lewat menu <strong>WhatsApp &gt; Perangkat Tertaut</strong>.
+                </li>
+                <li>
+                  Setelah tertaut atau masuk ke tahap API Key, klik <strong>Salin / Copy API Key</strong> (format <code className="font-mono text-xs bg-[var(--bg-band)] px-1 border border-[var(--border-ink)]">cw_...</code>).
+                </li>
+              </ol>
+            </div>
+
+            {/* Step 2: Pengaturan Endpoint */}
+            <div className="p-4 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] space-y-3">
+              <h3 className="font-mono font-bold text-xs uppercase text-[var(--terra)]">
+                2. Pengaturan Request Endpoint di Web Lain
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div className="p-2.5 bg-[var(--bg-card)] border border-[var(--border-ink)]">
+                  <span className="block font-mono font-bold uppercase text-[10px] text-[var(--ink-muted)]">
+                    Method & URL Endpoint
+                  </span>
+                  <code className="font-mono font-bold text-[var(--ink)] break-all">
+                    POST https://www.chamdan.site/api/v1/send-message
+                  </code>
+                </div>
+                <div className="p-2.5 bg-[var(--bg-card)] border border-[var(--border-ink)]">
+                  <span className="block font-mono font-bold uppercase text-[10px] text-[var(--ink-muted)]">
+                    Header Wajib
+                  </span>
+                  <code className="font-mono font-bold text-[var(--ink)] break-all">
+                    Authorization: Bearer &lt;API_KEY&gt;
+                  </code>
+                </div>
+              </div>
+
+              <ul className="text-xs text-[var(--ink)] space-y-1.5 list-disc list-inside leading-relaxed">
+                <li>
+                  <strong>Body JSON:</strong> <code className="font-mono bg-[var(--bg-band)] px-1 border border-[var(--border-ink)]">recipient</code> (mendukung alias <code className="font-mono">to</code> / <code className="font-mono">phone</code> / <code className="font-mono">number</code> dengan format <code className="font-mono">08...</code>, <code className="font-mono">628...</code>, atau ID grup <code className="font-mono">...@g.us</code>) dan <code className="font-mono bg-[var(--bg-band)] px-1 border border-[var(--border-ink)]">message</code> (atau <code className="font-mono">text</code>).
+                </li>
+                <li>
+                  <strong>Akhiran Otomatis:</strong> Setiap pesan yang dikirim melalui token API otomatis diakhiri baris <code className="font-mono bg-[var(--bg-band)] px-1 border border-[var(--border-ink)]">Sent by Usth. Halwaa via chamdan.site</code>.
+                </li>
+              </ul>
+
+              <div className="p-3 bg-[#F2D68F] text-[#241A15] border border-[#241A15] flex items-start gap-2 text-xs">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-[#A63D22] mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong>Keamanan & CORS:</strong> Panggil endpoint ini dari <strong>backend / server</strong> web lain (Next.js API Route, PHP/Laravel, Node/Python), bukan langsung dari JavaScript frontend browser, agar API Key tidak bocor dan bebas CORS.
+                </span>
+              </div>
+            </div>
+
+            {/* Step 3: Code Snippets Tabs */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "nextjs", label: "Next.js / Node.js" },
+                      { id: "php", label: "PHP / Laravel" },
+                      { id: "curl", label: "cURL" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setTutorialTab(tab.id);
+                        setCopiedSnippet(false);
+                      }}
+                      className={`px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-[#241A15] transition-colors ${
+                        tutorialTab === tab.id
+                          ? "bg-[#F2D68F] text-[#241A15]"
+                          : "bg-[var(--bg-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleCopySnippet()}
+                  className="retro-btn-outline px-3 py-1.5 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5"
+                >
+                  {copiedSnippet ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Kode Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Salin Kode</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <pre className="p-3.5 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] overflow-x-auto font-mono text-xs text-[var(--ink)] leading-relaxed">
+                {TUTORIAL_SNIPPETS[tutorialTab]}
+              </pre>
+            </div>
+
+            {/* Step 4: Respons & Operasional Pengiriman */}
+            <div className="p-4 bg-[var(--bg-band)] border-2 border-[var(--border-ink)] space-y-1.5 text-xs text-[var(--ink)] leading-relaxed">
+              <p className="font-mono font-bold uppercase text-[11px] text-[var(--terra)]">
+                3. Status Respons & Pengiriman Nyata
+              </p>
+              <p>
+                <strong>201 Created:</strong> Token valid dan pesan masuk antrean <code className="font-mono">wa_outbox</code> (<code className="font-mono">pending</code>). <strong>401 Unauthorized:</strong> Token kosong atau tidak cocok. <strong>400 Bad Request:</strong> Payload tidak lengkap.
+              </p>
+              <p>
+                Agar antrean <code className="font-mono">pending</code> otomatis terkirim ke WhatsApp penerima secara real-time, pastikan ada 1 server Node persisten (<code className="font-mono">npm run start</code> atau VPS) yang membuka halaman Admin ini dalam status login dan perangkat berstatus <strong>Connected</strong>.
+              </p>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setTutorialOpen(false)}
+                className="retro-btn-terra px-5 py-2 text-xs font-mono font-bold uppercase"
+              >
+                Mengerti & Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
