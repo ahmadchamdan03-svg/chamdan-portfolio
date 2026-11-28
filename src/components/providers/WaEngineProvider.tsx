@@ -28,6 +28,7 @@ export interface WaRuntimeSnapshot {
 
 interface WaEngineContextValue {
   tabId: string;
+  authChecked: boolean;
   authenticated: boolean;
   devices: WaDevice[];
   locks: Record<string, WaLock>;
@@ -75,6 +76,7 @@ function getOrCreateTabId(): string {
 
 export function WaEngineProvider({ children }: { children: React.ReactNode }) {
   const [tabId, setTabId] = useState<string>("server-tab");
+  const [authChecked, setAuthChecked] = useState(false);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [devices, setDevices] = useState<WaDevice[]>([]);
   const [locks, setLocks] = useState<Record<string, WaLock>>({});
@@ -96,16 +98,39 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
 
   const authFetch = useCallback(
     async (url: string, init?: RequestInit) => {
-      const token = tokenRef.current;
+      let token = tokenRef.current;
       if (!token) {
-        throw new Error("Sesi login admin tidak ditemukan.");
+        const { data } = await supabase.auth.getSession();
+        token = data.session?.access_token || null;
+        if (token) {
+          tokenRef.current = token;
+          setAccessToken(token);
+        }
       }
-      const headers = new Headers(init?.headers || {});
-      headers.set("Authorization", `Bearer ${token}`);
-      if (init?.body && !headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/json");
+      if (!token) {
+        throw new Error("Sesi login admin belum aktif. Silakan masuk via /login.");
       }
-      return fetch(url, { ...init, headers });
+
+      const execute = (bearer: string) => {
+        const headers = new Headers(init?.headers || {});
+        headers.set("Authorization", `Bearer ${bearer}`);
+        if (init?.body && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json");
+        }
+        return fetch(url, { ...init, headers });
+      };
+
+      const res = await execute(token);
+      if (res.status === 401) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        const nextToken = refreshed.session?.access_token || null;
+        if (nextToken && nextToken !== token) {
+          tokenRef.current = nextToken;
+          setAccessToken(nextToken);
+          return execute(nextToken);
+        }
+      }
+      return res;
     },
     []
   );
@@ -301,8 +326,17 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
   );
 
   const applyRuntimeSnapshot = useCallback(
-    async (snapshot?: WaRuntimeSnapshot) => {
+    async (snapshot?: WaRuntimeSnapshot, fromPoll = false) => {
       if (!snapshot) {
+        return;
+      }
+      if (
+        fromPoll &&
+        snapshot.status === "disconnected" &&
+        !snapshot.lastError &&
+        !snapshot.qr
+      ) {
+        // Ignore empty disconnected polls from stateless serverless lambdas while QR scan is active.
         return;
       }
       setRuntimeMap((prev) => ({ ...prev, [snapshot.deviceId]: snapshot }));
@@ -491,6 +525,7 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
       const token = data.session?.access_token || null;
       tokenRef.current = token;
       setAccessToken(token);
+      setAuthChecked(true);
       if (token) {
         void refreshDevices();
       }
@@ -501,6 +536,7 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
         const token = session?.access_token || null;
         tokenRef.current = token;
         setAccessToken(token);
+        setAuthChecked(true);
         if (token) {
           void refreshDevices();
         } else {
@@ -606,7 +642,7 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
             }
             const json = (await res.json()) as { runtime?: WaRuntimeSnapshot };
             if (json.runtime) {
-              await applyRuntimeSnapshot(json.runtime);
+              await applyRuntimeSnapshot(json.runtime, true);
             }
           })
           .catch(() => undefined);
@@ -711,6 +747,7 @@ export function WaEngineProvider({ children }: { children: React.ReactNode }) {
     <WaEngineContext.Provider
       value={{
         tabId,
+        authChecked,
         authenticated: Boolean(accessToken),
         devices,
         locks,

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 import { getAuthorizedWaClient, isMissingWaTableError } from "@/lib/supabaseAdmin";
-import { stopWaDevice } from "@/lib/waNodeRuntime";
 
 /**
  * GET /api/wa/devices - Lists registered WhatsApp gateway devices.
@@ -120,6 +119,7 @@ export async function DELETE(req: Request) {
       );
     }
 
+    const { stopWaDevice } = await import("@/lib/waNodeRuntime");
     await stopWaDevice(deviceId, true, auth.accessToken).catch(() => undefined);
     await auth.client.from("wa_locks").delete().eq("device_id", deviceId);
     await auth.client.from("wa_sessions").delete().eq("id", deviceId);

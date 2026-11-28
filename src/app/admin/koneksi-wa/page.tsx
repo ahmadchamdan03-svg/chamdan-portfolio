@@ -16,9 +16,14 @@ import {
   Terminal,
   X,
   AlertCircle,
+  QrCode,
+  CheckCircle2,
+  ArrowRight,
+  LogIn,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useWaEngine } from "@/components/providers/WaEngineProvider";
+import type { WaDevice } from "@/types/database";
 import Skeleton from "@/components/ui/Skeleton";
 
 const WA_MIGRATION_SQL = `-- Jalankan di Supabase Dashboard -> SQL Editor
@@ -78,29 +83,50 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.wa_outbox;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.wa_locks;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.wa_devices;`;
 
+type WizardStep = "name" | "scan" | "apikey";
+
 export default function AdminKoneksiWaPage() {
   const {
     tabId,
+    authChecked,
+    authenticated,
     devices,
     locks,
     runtimeMap,
+    qrDataUrls,
     migrationRequired,
     loading,
     errorMessage,
     refreshDevices,
+    startSession,
     forgetLocalDeviceCache,
   } = useWaEngine();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState<WizardStep>("name");
   const [deviceName, setDeviceName] = useState("");
+  const [createdDevice, setCreatedDevice] = useState<WaDevice | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [needsRelogin, setNeedsRelogin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [startingQr, setStartingQr] = useState(false);
+  const [isRemoteHost, setIsRemoteHost] = useState(false);
+
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedWizardKey, setCopiedWizardKey] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const host = window.location.hostname;
+      setIsRemoteHost(host !== "localhost" && host !== "127.0.0.1");
+    }
+  }, []);
 
   useEffect(() => {
     if (!modalOpen) {
@@ -115,53 +141,148 @@ export default function AdminKoneksiWaPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalOpen]);
 
-  async function getAccessToken(): Promise<string | null> {
+  // Auto-advance from Step 2 (Scan Tautan WA) to Step 3 (API Key) once connected.
+  useEffect(() => {
+    if (!modalOpen || modalStep !== "scan" || !createdDevice) {
+      return;
+    }
+    const liveStatus =
+      runtimeMap[createdDevice.id]?.status ||
+      devices.find((d) => d.id === createdDevice.id)?.status ||
+      createdDevice.status;
+
+    if (liveStatus === "connected") {
+      setModalStep("apikey");
+      setBannerMsg({
+        type: "success",
+        text: `Perangkat "${createdDevice.device_name}" berhasil terhubung ke WhatsApp dan API Key siap dipakai.`,
+      });
+    }
+  }, [createdDevice, devices, modalOpen, modalStep, runtimeMap]);
+
+  async function getFreshAccessToken(): Promise<string | null> {
     const { data } = await supabase.auth.getSession();
-    return data.session?.access_token || null;
+    if (data.session?.access_token) {
+      return data.session.access_token;
+    }
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    return refreshed.session?.access_token || null;
+  }
+
+  function openAddWizard() {
+    setModalStep("name");
+    setDeviceName("");
+    setCreatedDevice(null);
+    setModalError(null);
+    setNeedsRelogin(false);
+    setCopiedWizardKey(false);
+    setModalOpen(true);
+  }
+
+  async function triggerQrInWizard(deviceId: string) {
+    setStartingQr(true);
+    setModalError(null);
+    try {
+      const result = await startSession(deviceId);
+      if (!result.ok) {
+        setModalError(
+          result.error || "Gagal memulai sesi QR Baileys pada server."
+        );
+      }
+    } catch (err: unknown) {
+      setModalError(
+        err instanceof Error ? err.message : "Gagal memuat QR Code WhatsApp."
+      );
+    } finally {
+      setStartingQr(false);
+    }
   }
 
   const handleAddDevice = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = deviceName.trim();
     if (!trimmed) {
+      setModalError("Nama identitas perangkat wajib diisi.");
       return;
     }
 
     setSubmitting(true);
+    setModalError(null);
+    setNeedsRelogin(false);
     setBannerMsg(null);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
+
     try {
-      const token = await getAccessToken();
+      const token = await getFreshAccessToken();
       if (!token) {
-        throw new Error("Sesi login berakhir. Silakan login kembali.");
+        setNeedsRelogin(true);
+        throw new Error(
+          "Sesi login admin tidak aktif. Silakan masuk terlebih dahulu melalui /login agar perangkat dapat disimpan ke database."
+        );
       }
 
-      const res = await fetch("/api/wa/devices", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ device_name: trimmed }),
-      });
+      const postDevice = (bearer: string) =>
+        fetch("/api/wa/devices", {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${bearer}`,
+          },
+          body: JSON.stringify({ device_name: trimmed }),
+        });
 
-      const json = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        throw new Error(json.error || "Gagal menambahkan perangkat WA.");
+      let res = await postDevice(token);
+      if (res.status === 401) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        const retryToken = refreshed.session?.access_token;
+        if (retryToken) {
+          res = await postDevice(retryToken);
+        }
       }
 
-      setDeviceName("");
-      setModalOpen(false);
-      await refreshDevices();
-      setBannerMsg({
-        type: "success",
-        text: `Perangkat "${trimmed}" berhasil didaftarkan beserta API Key baru.`,
-      });
+      const rawText = await res.text();
+      let json: { device?: WaDevice; error?: string } = {};
+      try {
+        json = JSON.parse(rawText) as { device?: WaDevice; error?: string };
+      } catch {
+        json = {
+          error: rawText || `Server merespons status HTTP ${res.status}.`,
+        };
+      }
+
+      if (res.status === 401) {
+        setNeedsRelogin(true);
+        throw new Error(
+          "Token sesi admin ditolak atau kedaluwarsa (401). Silakan login ulang di /login."
+        );
+      }
+
+      if (!res.ok || !json.device) {
+        throw new Error(
+          json.error || `Gagal menyimpan perangkat (HTTP ${res.status}).`
+        );
+      }
+
+      const newDevice = json.device;
+      setCreatedDevice(newDevice);
+      setModalStep("scan");
+      void refreshDevices();
+      void triggerQrInWizard(newDevice.id);
     } catch (err: unknown) {
-      setBannerMsg({
-        type: "error",
-        text: err instanceof Error ? err.message : "Gagal membuat perangkat.",
-      });
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setModalError(
+          "Permintaan ke server melebihi batas waktu 20 detik. Periksa koneksi jaringan lalu coba lagi."
+        );
+      } else {
+        setModalError(
+          err instanceof Error ? err.message : "Gagal menyimpan perangkat."
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   };
@@ -178,9 +299,9 @@ export default function AdminKoneksiWaPage() {
     setDeletingId(id);
     setBannerMsg(null);
     try {
-      const token = await getAccessToken();
+      const token = await getFreshAccessToken();
       if (!token) {
-        throw new Error("Sesi login tidak ditemukan.");
+        throw new Error("Sesi login admin belum aktif. Silakan masuk via /login.");
       }
 
       const res = await fetch(`/api/wa/devices?id=${encodeURIComponent(id)}`, {
@@ -223,6 +344,19 @@ export default function AdminKoneksiWaPage() {
     }
   };
 
+  const handleCopyWizardKey = async () => {
+    if (!createdDevice?.api_key) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(createdDevice.api_key);
+      setCopiedWizardKey(true);
+      window.setTimeout(() => setCopiedWizardKey(false), 2000);
+    } catch {
+      setModalError("Gagal menyalin API Key ke clipboard.");
+    }
+  };
+
   const handleCopySql = async () => {
     try {
       await navigator.clipboard.writeText(WA_MIGRATION_SQL);
@@ -260,6 +394,18 @@ export default function AdminKoneksiWaPage() {
     );
   }
 
+  const wizardLiveStatus = createdDevice
+    ? runtimeMap[createdDevice.id]?.status ||
+      devices.find((d) => d.id === createdDevice.id)?.status ||
+      createdDevice.status
+    : "disconnected";
+  const wizardPhone = createdDevice
+    ? runtimeMap[createdDevice.id]?.phoneNumber ||
+      devices.find((d) => d.id === createdDevice.id)?.phone_number ||
+      createdDevice.phone_number
+    : null;
+  const wizardQrUrl = createdDevice ? qrDataUrls[createdDevice.id] || null : null;
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -288,7 +434,7 @@ export default function AdminKoneksiWaPage() {
           </button>
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openAddWizard}
             disabled={migrationRequired}
             className="retro-btn-terra px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 disabled:opacity-50"
           >
@@ -297,6 +443,33 @@ export default function AdminKoneksiWaPage() {
           </button>
         </div>
       </div>
+
+      {/* Explicit Admin Auth Required Banner */}
+      {authChecked && !authenticated && (
+        <div
+          role="alert"
+          className="retro-card p-5 border-2 border-[#241A15] bg-[#F2D68F] text-[#241A15] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3">
+            <LogIn className="w-5 h-5 shrink-0 mt-0.5 text-[#A63D22]" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-serif font-bold text-base text-[#241A15]">
+                Sesi Login Admin Belum Aktif
+              </p>
+              <p className="text-xs text-[#241A15] leading-relaxed">
+                Untuk menyimpan perangkat baru, menautkan QR WhatsApp, dan melihat API Key dari Supabase, silakan masuk terlebih dahulu menggunakan akun Admin.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/login"
+            className="retro-btn-terra px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 shrink-0"
+          >
+            <LogIn className="w-4 h-4" aria-hidden="true" />
+            <span>Masuk ke /login</span>
+          </Link>
+        </div>
+      )}
 
       {/* Status / Feedback Banner */}
       {(bannerMsg || errorMessage) && (
@@ -388,12 +561,12 @@ export default function AdminKoneksiWaPage() {
               Belum Ada Perangkat WhatsApp
             </h3>
             <p className="text-sm text-[var(--ink-muted)] max-w-md mx-auto">
-              Tambahkan perangkat baru untuk mendapatkan API Key unik dan memindai QR Code WhatsApp Multi-Device.
+              Tambahkan perangkat baru, pindai QR Code WhatsApp Multi-Device, lalu dapatkan API Key unik Anda.
             </p>
             {!migrationRequired && (
               <button
                 type="button"
-                onClick={() => setModalOpen(true)}
+                onClick={openAddWizard}
                 className="retro-btn-terra px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 mt-2"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
@@ -539,7 +712,7 @@ export default function AdminKoneksiWaPage() {
         </pre>
       </div>
 
-      {/* Add Device Modal */}
+      {/* 3-Step Wizard Modal: 1. Nama -> 2. Scan Tautan WA -> 3. API Key */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
@@ -549,17 +722,28 @@ export default function AdminKoneksiWaPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-wa-device-title"
-            className="retro-card w-full max-w-md p-6 space-y-5"
+            className="retro-card w-full max-w-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-ink)]">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                {modalStep === "name" ? (
+                  <Smartphone className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                ) : modalStep === "scan" ? (
+                  <QrCode className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                ) : (
+                  <KeyRound className="w-5 h-5 text-[var(--terra)]" aria-hidden="true" />
+                )}
                 <h2
                   id="add-wa-device-title"
                   className="font-serif font-bold text-lg text-[var(--ink)]"
                 >
-                  Tambah Perangkat WhatsApp
+                  {modalStep === "name"
+                    ? "Tambah Perangkat WhatsApp"
+                    : modalStep === "scan"
+                    ? `Scan Tautan WA: ${createdDevice?.device_name || ""}`
+                    : `API Key: ${createdDevice?.device_name || ""}`}
                 </h2>
               </div>
               <button
@@ -572,46 +756,245 @@ export default function AdminKoneksiWaPage() {
               </button>
             </div>
 
-            <form onSubmit={handleAddDevice} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="wa-device-name"
-                  className="block font-mono text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
-                >
-                  Nama Identitas Perangkat
-                </label>
-                <input
-                  id="wa-device-name"
-                  type="text"
-                  required
-                  autoFocus
-                  value={deviceName}
-                  onChange={(e) => setDeviceName(e.target.value)}
-                  placeholder="Contoh: Bot Notifikasi Dzaween"
-                  className="retro-input w-full px-3.5 py-2.5 text-sm"
-                />
-                <p className="text-xs text-[var(--ink-muted)] mt-1.5">
-                  API Key berbasis UUID akan dibuat otomatis setelah perangkat disimpan.
-                </p>
+            {/* 3-Step Indicator */}
+            <div className="grid grid-cols-3 gap-2 font-mono text-[11px] font-bold uppercase">
+              <div
+                className={`px-2.5 py-1.5 border border-[#241A15] text-center ${
+                  modalStep === "name"
+                    ? "bg-[#F2D68F] text-[#241A15]"
+                    : "bg-[#1E5266] text-[#FFFDF8]"
+                }`}
+              >
+                1. Nama
               </div>
+              <div
+                className={`px-2.5 py-1.5 border border-[#241A15] text-center ${
+                  modalStep === "scan"
+                    ? "bg-[#F2D68F] text-[#241A15]"
+                    : modalStep === "apikey"
+                    ? "bg-[#1E5266] text-[#FFFDF8]"
+                    : "bg-[var(--bg-band)] text-[var(--ink-muted)]"
+                }`}
+              >
+                2. Scan WA
+              </div>
+              <div
+                className={`px-2.5 py-1.5 border border-[#241A15] text-center ${
+                  modalStep === "apikey"
+                    ? "bg-[#F2D68F] text-[#241A15]"
+                    : "bg-[var(--bg-band)] text-[var(--ink-muted)]"
+                }`}
+              >
+                3. API Key
+              </div>
+            </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="retro-btn-outline px-4 py-2 text-xs font-mono font-bold uppercase"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || !deviceName.trim()}
-                  className="retro-btn-terra px-4 py-2 text-xs font-mono font-bold uppercase disabled:opacity-50"
-                >
-                  {submitting ? "Menyimpan..." : "Simpan Perangkat"}
-                </button>
+            {/* Inline Error Box Inside Modal */}
+            {modalError && (
+              <div
+                role="alert"
+                className="p-3.5 border-2 border-[var(--alert)] bg-[var(--alert-tint)] text-[var(--alert)] text-xs space-y-2.5"
+              >
+                <div className="flex items-start gap-2 font-medium">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{modalError}</span>
+                </div>
+                {needsRelogin && (
+                  <div>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#241A15] text-[#FFFDF8] font-mono font-bold text-[11px] uppercase"
+                    >
+                      <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Masuk di Halaman Login</span>
+                    </Link>
+                  </div>
+                )}
               </div>
-            </form>
+            )}
+
+            {/* Step 1: Input Nama */}
+            {modalStep === "name" && (
+              <form onSubmit={handleAddDevice} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="wa-device-name"
+                    className="block font-mono text-xs font-bold uppercase text-[var(--ink)] mb-1.5"
+                  >
+                    Nama Identitas Perangkat
+                  </label>
+                  <input
+                    id="wa-device-name"
+                    type="text"
+                    required
+                    autoFocus
+                    value={deviceName}
+                    onChange={(e) => setDeviceName(e.target.value)}
+                    placeholder="Contoh: Bot Notifikasi Dzaween"
+                    className="retro-input w-full px-3.5 py-2.5 text-sm"
+                  />
+                  <p className="text-xs text-[var(--ink-muted)] mt-1.5">
+                    Setelah disimpan, QR Code tautan WhatsApp akan langsung dimunculkan agar bisa langsung Anda pindai.
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="retro-btn-outline px-4 py-2 text-xs font-mono font-bold uppercase"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting || !deviceName.trim()}
+                    className="retro-btn-terra px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <span>
+                      {submitting ? "Menyimpan..." : "Simpan & Scan Tautan WA"}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Step 2: Scan Tautan WA */}
+            {modalStep === "scan" && createdDevice && (
+              <div className="space-y-4">
+                <div className="p-5 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] flex flex-col items-center text-center space-y-3">
+                  {wizardQrUrl ? (
+                    <>
+                      <div className="p-3 bg-[#FBF5EA] border-2 border-[#241A15] shadow-[4px_4px_0_#241A15]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={wizardQrUrl}
+                          alt={`QR Code WhatsApp untuk ${createdDevice.device_name}`}
+                          width={240}
+                          height={240}
+                          className="w-56 h-56 object-contain"
+                        />
+                      </div>
+                      <p className="text-xs text-[var(--ink)] max-w-sm leading-relaxed">
+                        Buka <strong>WhatsApp &gt; Perangkat Tertaut &gt; Tautkan Perangkat</strong> di ponsel Anda lalu pindai QR di atas. API Key akan otomatis tampil setelah tertaut.
+                      </p>
+                    </>
+                  ) : (
+                    <div className="py-8 space-y-2.5">
+                      <RefreshCw
+                        className={`w-8 h-8 mx-auto text-[var(--terra)] ${
+                          startingQr || wizardLiveStatus === "scanning"
+                            ? "animate-spin"
+                            : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <p className="font-mono text-xs text-[var(--ink)]">
+                        {startingQr
+                          ? "Menghubungi server WhatsApp dan membuat QR Code..."
+                          : "Menunggu QR Code dari socket Baileys..."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {isRemoteHost && (
+                  <div className="p-3 border border-[var(--border-ink)] bg-[var(--bg-band)] text-xs text-[var(--ink)] leading-relaxed">
+                    <strong>Catatan Vercel Serverless:</strong> Jika pemindaian QR berhenti sebelum pairing selesai karena lambda serverless tidur, lanjutkan langkah ke API Key lalu buka halaman perangkat ini melalui server Node persisten (<code className="font-mono">npm run start</code>).
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    disabled={startingQr}
+                    onClick={() => void triggerQrInWizard(createdDevice.id)}
+                    className="retro-btn-outline px-3.5 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Muat Ulang QR</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setModalStep("apikey")}
+                    className="retro-btn-mustard px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5"
+                  >
+                    <span>
+                      {wizardLiveStatus === "connected"
+                        ? "Lihat API Key"
+                        : "Lanjut & Tampilkan API Key"}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: API Key Ready */}
+            {modalStep === "apikey" && createdDevice && (
+              <div className="space-y-4">
+                <div className="p-4 border-2 border-[#241A15] bg-[#F2D68F] text-[#241A15] space-y-1">
+                  <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase">
+                    <CheckCircle2 className="w-4 h-4 text-[#1E5266]" aria-hidden="true" />
+                    <span>
+                      {wizardLiveStatus === "connected"
+                        ? `Terhubung ke WhatsApp ${wizardPhone ? `+${wizardPhone}` : ""}`
+                        : "Perangkat Tersimpan & API Key Dibuat"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#241A15]">
+                    Simpan atau salin API Key berikut untuk integrasi endpoint <code className="font-mono font-bold">/api/v1/send-message</code>.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block font-mono text-xs font-bold uppercase text-[var(--ink)]">
+                    API Key Perangkat
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 px-3 py-2.5 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] font-mono text-xs text-[var(--ink)] break-all">
+                      {createdDevice.api_key}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyWizardKey()}
+                      className="retro-btn-terra px-3.5 py-2.5 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      {copiedWizardKey ? (
+                        <>
+                          <Check className="w-4 h-4" aria-hidden="true" />
+                          <span>Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" aria-hidden="true" />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="retro-btn-outline px-4 py-2 text-xs font-mono font-bold uppercase"
+                  >
+                    Tutup
+                  </button>
+                  <Link
+                    href={`/admin/koneksi-wa/${createdDevice.id}`}
+                    className="retro-btn-petrol px-4 py-2 text-xs font-mono font-bold uppercase inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    <span>Buka Detail & Log Outbox</span>
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

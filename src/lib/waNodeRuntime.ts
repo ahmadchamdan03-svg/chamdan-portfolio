@@ -273,8 +273,13 @@ export async function startWaDevice(
   await updateDeviceStatusInDb(db, deviceId, "scanning");
 
   const { state, saveCreds } = await useSupabaseWaAuthState(deviceId, entry);
-  const { version } = await fetchLatestBaileysVersion().catch(() => ({
-    version: [2, 3000, 1025190524] as [number, number, number],
+  const { version } = await Promise.race([
+    fetchLatestBaileysVersion(),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("WA version lookup timeout")), 3000)
+    ),
+  ]).catch(() => ({
+    version: [2, 3000, 1043857760] as [number, number, number],
   }));
 
   const logger = pino({ level: "silent" });
@@ -293,7 +298,7 @@ export async function startWaDevice(
   let resolveInitialSignal: (() => void) | null = null;
   const initialSignalPromise = new Promise<void>((resolve) => {
     resolveInitialSignal = resolve;
-    setTimeout(resolve, 2500);
+    setTimeout(resolve, 4000);
   });
 
   sock.ev.on("creds.update", saveCreds);
