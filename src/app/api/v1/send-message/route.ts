@@ -7,6 +7,16 @@ import {
 } from "@/lib/supabaseAdmin";
 import { getWaDeviceRuntimeState, sendWaOutboxItem } from "@/lib/waNodeRuntime";
 
+const TOKEN_SIGNATURE = "Sent by Usth. Halwaa via chamdan.site";
+
+function appendTokenSignature(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed.endsWith(TOKEN_SIGNATURE)) {
+    return trimmed;
+  }
+  return `${trimmed}\n\n${TOKEN_SIGNATURE}`;
+}
+
 /**
  * Public API Gateway endpoint for external applications.
  * Validates Authorization: Bearer <api_key> and enqueues messages in wa_outbox.
@@ -46,14 +56,16 @@ export async function POST(req: Request) {
       body.number ||
       ""
     ).trim();
-    const message = (body.message || body.text || "").trim();
+    const rawMessage = (body.message || body.text || "").trim();
 
-    if (!recipient || !message) {
+    if (!recipient || !rawMessage) {
       return NextResponse.json(
         { error: "Field recipient dan message wajib diisi." },
         { status: 400 }
       );
     }
+
+    const message = appendTokenSignature(rawMessage);
 
     const admin = getSupabaseAdmin();
 

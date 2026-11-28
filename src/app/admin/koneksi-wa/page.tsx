@@ -699,7 +699,8 @@ export default function AdminKoneksiWaPage() {
         </div>
         <p className="text-sm text-[var(--ink-muted)]">
           Gunakan header <code className="font-mono text-xs bg-[var(--bg-band)] px-1.5 py-0.5 border border-[var(--border-ink)]">Authorization: Bearer &lt;api_key&gt;</code> untuk mengantrekan pesan ke{" "}
-          <code className="font-mono text-xs bg-[var(--bg-band)] px-1.5 py-0.5 border border-[var(--border-ink)]">wa_outbox</code> secara terprogram:
+          <code className="font-mono text-xs bg-[var(--bg-band)] px-1.5 py-0.5 border border-[var(--border-ink)]">wa_outbox</code> secara terprogram. Setiap pesan yang dikirim melalui token API otomatis diakhiri teks{" "}
+          <code className="font-mono text-xs bg-[var(--bg-band)] px-1.5 py-0.5 border border-[var(--border-ink)]">Sent by Usth. Halwaa via chamdan.site</code>:
         </p>
         <pre className="p-4 bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] overflow-x-auto font-mono text-xs text-[var(--ink)] leading-relaxed">
 {`curl -X POST https://www.chamdan.site/api/v1/send-message \\
